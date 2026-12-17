@@ -17,3 +17,33 @@ The [joypad circuit](https://github.com/gbdev/pandocs/blob/master/src/Joypad_Inp
 - [Shape alongside colour](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/) helps distinguish wins, special symbols and the current menu selection. Under reduced motion, retain a static pointer, outline or text mark. Check a native-sized grayscale frame.
 
 Reserve the major cadence for a material positive result. A reel can make the same mechanical sound on every stop. Avoid a reward jingle for merely returning part of the stake.
+
+## Cinder Comet score
+
+The E – B – D – B – G whistle appears in several forms. At the platform, it jumps an octave and falls away into a short echo. On the night run, the wheel sound fills the empty beats between fragments. In the sky, a faster line turns the fall into a dance. A jackpot raises G to G♯ and resolves in E major. The original score, 32-sample bass waveform, rhythm tables and 18 effect sequences live together in [audio.c](../src/audio.c).
+
+| Cue | Timing | Duration before altered accompaniment | Role |
+|---|---|---|---|
+| Steam at the Platform | 8 × 16 steps, 9 frames | 19.3 s | Opening whistle |
+| Night Freight | 24 × 16, 11/7 alternating | 57.9 s | Cabinet shuffle with a quiet bridge |
+| Over the Clouds | 8 × 16, 8/6 alternating | 15.0 s | Free play |
+| Locking Couplers | 8 × 16, 8 frames | 17.1 s | Hold and respin |
+| Constellations | 8 × 12, 11 frames | 17.7 s | Choice music box |
+| Crown of Sparks | 8 × 16, 6 frames | 12.9 s | Jackpot brass |
+| Red Wind | 8 × 12, 8 frames | 12.9 s | Voyage gallop |
+
+Durations assume a call to the player every 1/59.73 second. A paused game loop also pauses score advancement, though the APU envelopes keep running. Each alternate pass raises the accompaniment to adjacent chord tones. The lead vibrato changes the pitch register without retriggering the envelope. A spin starts with a low lever sound, followed by a noise sequence accelerating into a wheel rhythm. The stops play E, G, A, B, D. A start cue has a timeout if no stop arrives. An active fanfare takes priority over count-up ticks.
+
+## Audio regression
+
+Build a separate color cartridge with the same audio source and a small command mailbox in WRAM. Run the following from the repository root with GBDK, PyBoy and NumPy installed.
+
+```sh
+mkdir -p build
+lcc -Wm-yC -Wm-yo16 -Wl-yt0x1B -Wm-ya1 -Isrc -o build/audio_probe.gbc src/audio.c tests/audio_probe.c
+python3 tests/test_audio.py build/audio_probe.gbc
+```
+
+The probe exercises both passes of each cue and the loop point. It checks both outputs for signal, compares openings, checks isolated effects for release into silence, measures the five stop pitches from emulator PCM and exercises muting and overlapping calls. The mailbox belongs exclusively to this diagnostic cartridge.
+
+In an isolated double-speed PyBoy run, the largest observed divider delta including command dispatch was 17 increments. At 256 CPU clocks per increment this corresponds to roughly 3.1% of a frame, with quantization of one divider increment. The probe uses an eight-bit counter and assumes less than 65,536 CPU clocks per call. This is a sampled measurement with no rendering load. Emulator signal tests cannot judge speaker tone or listening fatigue. Check the small speaker and headphones independently on a physical device.

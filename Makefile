@@ -13,3 +13,16 @@ bench: build/art.h
 	$(LCC) $(FLAGS) -o build/bench.gbc tests/bench.c src/video.c src/audio.c build/art*.c
 	"$(PYTHON)" tests/bench.py
 .PHONY: all bench
+audio:
+	mkdir -p build
+	$(LCC) $(FLAGS) -o build/audio_probe.gbc src/audio.c tests/audio_probe.c
+	"$(PYTHON)" tests/test_audio.py
+build/simulate: src/engine.c src/engine.h tools/simulate.c
+	mkdir -p build
+	$(CC) -std=c11 -O3 -Isrc src/engine.c tools/simulate.c -lm -o $@
+sim: build/simulate
+	./build/simulate
+preview: all
+	"$(PYTHON)" tools/preview.py
+	"$(PYTHON)" -m http.server 8765 --bind 127.0.0.1 --directory build/web
+.PHONY: audio sim preview
