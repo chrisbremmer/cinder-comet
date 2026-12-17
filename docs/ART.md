@@ -28,3 +28,23 @@ The [tile attributes](https://github.com/gbdev/pandocs/blob/master/src/Tile_Maps
 The symbols increase in brightness with their rank. Coal has chipped facets, fire rises to a point and the lantern has a square cap. The two special silhouettes are a horned profile and a ticket with punched sides. Violet and mint distinguish the evening services. The oversized dragon and cargo sockets use background tiles, keeping [object slots](https://github.com/gbdev/pandocs/blob/master/src/OAM.md) available for sparks, glints and win marks even across a full line of symbols.
 
 Review the silhouette at 1×, then enlarge by an integer with nearest-neighbor sampling. The concept studies in `art/studies.py` are layout explorations. Only the final masters pass through the cartridge packer. The definitive test is a captured ROM frame with the moving symbols, dynamic text and active palettes.
+
+## Overdrive plates
+
+Run `python3 art/overdrive.py` after the original generator. The 1.1 title combines the lettering with a smaller engine to keep all three modes visible. Its purple horns repeat across the five-drum transformation. Blackhorn has a symmetrical iron face and three lamps. The Star Dragon faces right, cradling a sun at the focus of the final particle burst.
+
+| Sheet | Distinct 8×8 patterns | Role |
+|---|---:|---|
+| ignition | 282 | Title and three-mode selector |
+| overdrive | 59 | Animated reel frame and Nova meter |
+| atlas | 142 | Six branches, boss and collection |
+| rival | 248 | Blackhorn duel |
+| nova | 223 | Final star portrait |
+| faces | 40 | Ten five-tile expressions |
+| fire | 8 | Flame and spark object cycles |
+| ranks | 132 | Four hand-lettered 144 × 16 banners |
+| relics | 48 | Twelve 16 × 16 emblems |
+
+`tests/art_v11.py` verifies source pixels, per-tile palettes, reserved regions and allocation. `tests/visual_audit.py` compares emulator tile data with these masters on actual reward and menu paths.
+
+![Compiled ROM contact sheet](cinder-comet.png)

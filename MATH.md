@@ -1,8 +1,21 @@
 # Cinder Comet • Game mathematics
 
-All numbers are for fictional credits. There is no cash value. A **cycle** starts with one paid spin and ends when its falls, selected feature and any crate choice have settled. A **unit** is the stake selected for that cycle, from 1 to 10 credits. Gross return includes the stake when it is returned. A gross award of one unit is a tie. There are no fractional or partial-stake awards.
+All numbers are for fictional credits. There is no cash value. A **cycle** starts with one paid spin and ends when its falls, selected feature and any crate choice have settled. A **unit** is the stake selected for that cycle, from 1 to 10 credits. Gross return includes the stake when it is returned. A gross award of one unit is a tie. Classic and Voyage awards are whole multiples of the current stake. Overdrive uses the stake history described below and can return less than one current stake.
 
 Classic is designed to let the player continue indefinitely. The long-run estimates are slightly above one unit returned per unit spent. A short session can still run out. If the balance is below the chosen stake, the next paid start sets it to 1,000 before charging the stake. The bank saturates at 9,999,999. The return calculations exclude refills and clipping at the cap.
+
+## Two return profiles
+
+For the same fixed stake, Classic and Overdrive have the same paid boards, Ticket Junction probability, paylines and Freight progressive rules. Overdrive pays an additional feature. It makes its own draws, so the two modes diverge after ignition even with identical initial seeds. The modes share a balance, generator and four progressive meters. The scale meter advances exclusively on Overdrive paid starts. Timing, music, paint and Turbo do not enter the evaluator.
+
+| Always choose | Classic | Overdrive |
+|---|---:|---:|
+| Sky Ride | 101.85% | 125.11% |
+| Freight | 104.59% | 127.89% |
+
+Each cell is the gross award divided by stake over 20 million one-credit paid cycles. These policy estimates include their respective bonuses. A changing choice pattern alters progressive values between hits. A variable stake can change the effective Overdrive return. Results exclude refills and wallet clipping.
+
+Every raw dragon on a non-junction paid landing in Overdrive contributes a scale at that paid stake. Spend the oldest 40 scales, valuing the five walking-reel spins at the floor of their mean stake. Any excess scales belong to the triggering stake. This effectively consumes a queue using a count and a sum. The walking reel moves from five to one, fully expands before scoring and leaves no tickets. Each fall raises the shared multiplier by one up to ×8. Seven or more falls award a separate 100 times the bonus stake once. Nova leaves the Freight meters intact. See [the complete strip, bounds, analysis and test vectors](docs/OVERDRIVE.md) and [simulation output](docs/drive-simulation.txt).
 
 ## One spin
 
@@ -44,11 +57,11 @@ Count tickets on the original landing before expansion. Three or more on a paid 
 
 Choose one of three sealed crates. The awards 1, 2 and 3 are permuted before input. Reject bytes 252–255 and use the residue modulo 3 and parity of the accepted byte to select one of six arrangements. The chosen crate really changes the result. The order persists through a restart. The Freight award is the sum of locked values, chosen crate and highest qualifying jackpot, all multiplied by the stake. There is no cascade multiplier on Freight.
 
-**Voyage.** Sky Sail starts Sky Ride at seven spins, keeping the ten-spin cap. Magnet changes the initial and reset count in Freight to four. Firebox adds one to all fall multipliers, including free-spin falls. One charm applies at a time. None changes base symbol weights.
+**Voyage.** Sky Sail starts Sky Ride at seven spins, keeping the ten-spin cap. Magnet changes the initial and reset count in Freight to four. Firebox adds one to all fall multipliers, including free-spin falls. One charm applies at a time. None changes base symbol weights. The six branch relics and three forged relics affect mileage or the final duel exclusively. The duel grants a route completion and cosmetics without changing the wallet or consuming random bytes. The charm scenarios below are conditional estimates for continuous play with the named charm.
 
 ## Progressives
 
-Meters store stake units, shared across Classic and Voyage. An eight-bit paid-start counter advances on every paid spin before scoring. Every multiple of the listed interval, including counter wrap to zero, adds one unit up to the cap. Only the winning meter resets to its floor at crate settlement. A stake change scales the displayed credits. Free spins, respins and button presses never tick a meter.
+Meters store stake units, shared across all modes. An eight-bit paid-start counter advances on every paid spin before scoring. Every multiple of the listed interval, including counter wrap to zero, adds one unit up to the cap. Only the winning meter resets to its floor at crate settlement. A stake change scales the displayed credits. Free spins, respins and button presses never tick a meter.
 
 | Tier | Final locks | Floor | Interval | Cap | Probability per Classic paid start if always choosing Freight |
 |---|---:|---:|---:|---:|---:|
@@ -57,7 +70,7 @@ Meters store stake units, shared across Classic and Voyage. An eight-bit paid-st
 | MAJOR | 14 | 25 | 128 | 60 | 0.043791% |
 | GRAND | 15 | 80 | 256 | 200 | 0.011021% |
 
-Only Freight pays jackpots. Always choosing Sky Ride makes these probabilities zero. With mixed choices, the same meters grow between hits, so the expected progressive amount depends on the choice policy.
+Only Freight pays these four progressive jackpots. Always choosing Sky Ride makes these probabilities zero. With mixed choices, the same meters grow between hits, so the expected progressive amount depends on the choice policy.
 
 ## Derivation
 

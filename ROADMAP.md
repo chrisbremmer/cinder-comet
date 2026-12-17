@@ -10,3 +10,11 @@
 - [x] 7 · Assemble the checked release ROM, recording, gallery, soundtrack and player instructions.
 
 Physical validation is separate. See the manual checks in TESTING.md. Only use a real cartridge on the owner's explicit request.
+
+## Overdrive · v1.1.0
+
+- [x] Keep Classic math stable and add an independently simulated five-spin Overdrive mode.
+- [x] Extend Voyage to paired destinations, stacking relics and the Blackhorn encounter.
+- [x] Migrate the original two-slot save format and verify interrupted awards.
+- [x] Draw and test the new plates, expressions and win ranks. Add the ten-track jukebox.
+- [x] Validate 40 million additional paid starts, complete controller-only journeys, capture both videos and reproduce the final ROM from a clean archive.

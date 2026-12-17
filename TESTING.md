@@ -1,12 +1,43 @@
 # Verification log
 
-## Native video experiment
+## Release 1.1.0
+
+The 524,288-byte [release ROM](dist/cinder-comet.gbc) has SHA-256 `533498933733c514354d2e6c8b78d376a3baf4cacf29e605be076b1aaaba2381`. The Chromatic plugin validated its header, logo, size, CGB-only flag and MBC5 RAM battery configuration. The independent cartridge test also verified the global checksum, GDMA alignment and memory limits. A clean source archive, regeneration of both sets of masters and a forced rebuild reproduced all bytes. SDCC issued optimizer diagnostic 110 for conditional arithmetic. The link succeeded.
+
+Run `make check` to compile the ROM, stand-alone sound and stress ROMs, and execute these cases. Tests use isolated memory or temporary saves. The migration test also loads the actual earlier ROM when the v1.0.0 tag is present.
+
+| Test | Result on the shipping candidate |
+|---|---|
+| Math | Host simulations use the cartridge rules. [Overdrive](docs/drive-simulation.txt) added two 20-million-start policies at stake one. The additional host suite checked 100,000 expanded boards, 400,000 mixed-stake starts, 682,095 step replays, the jackpot boundary and all ordered stake switches. Classic engine sources are unchanged since v1.0.0. |
+| ROM replay | 18 Classic cases compared the evaluator and cartridge phase by phase, including normal, Quick and Turbo. Receipts reconciled with gross. Nine Overdrive vectors checked carry, partial return, Nova and cold reboots during ignition, roll, expansion and fall. A separate run filled the meter from zero after 79 paid starts. |
+| Controller play | 106 paid starts, nine guide pages, the 100-spin badge and Frost. Three journeys with 72 starts exercised six branches, all twelve relics, a reboot at a station, a reboot in a duel, and both Rose and Jade. |
+| Power loss model | All 413 byte cuts across two mirrored 205-byte writes restored the expected journal. Corruption, invalid fields, sequence rollover, pending GRAND migration, mixed-version generations and original v1.0.0 Classic and Voyage saves passed. |
+| Graphics | 4,706 native tile comparisons across five scenarios covering all four win ranks, ten expression strips, both jackpot plates and the collection. No post-boot white frames were detected. Dark transitions lasted 3–10 emulator frames. |
+| Audio | Ten looping themes, 25 effects, five stop pitches, four fanfares, overlaps and silent boot. Jukebox wrap, pause and return passed with normal and reduced settings. |
+| Timing | The stress ROM updated 600/600 frames. The active jackpot loops delivered 107/107 Mini, 125/125 Minor, 143/143 Major and 161/161 Grand updates in PyBoy. These intervals exclude loading and saving. |
+
+### Reproduce the Overdrive media
+
+Use the same Python environment as the game tests and install FFmpeg with H.264 and AAC support. The 5,308-frame Voyage recording starts cold, uses controller presses and reaches the summit after 28 paid spins. The 1,984-frame QA replay uses seed `0x822607f2` and 39 starting scales. The test label lies outside the 160 × 144 picture. This selected event illustrates a rare result. Gameplay inputs cannot set a seed or add scales. The gallery uses the same test start for its final row, spin excerpt and receipt.
+
+```sh
+make check
+python3 tools/voyage_demo.py build/Cinder-Comet-Voyage.mp4
+python3 tools/gallery.py
+python3 tools/record.py --qa-overdrive --output build/Cinder-Comet-Overdrive-QA.mp4
+python3 tools/score_sample.py build/audio_probe.gbc build/suite.wav
+python3 tools/score_sample.py --full build/audio_probe.gbc build/album.wav
+```
+
+Use the [v1.0.0 source tree](https://github.com/chrisbremmer/cinder-comet/tree/v1.0.0) for historical capture instructions below.
+
+## Original native video experiment
 
 Run `make bench`. On PyBoy 2.7 the compiled 256 KiB CGB test cartridge updated exactly once in each of 600 measured frames after 150 warmup frames. Five reels moved at separate 4–8 px rates, 32 sprites animated, and the gameplay song advanced. The sampled post-transfer LY was 145 in this emulator. Treat that as a regression marker, not a cycle measurement. GDMA stalls may be modeled differently on hardware. The nominal copy alone takes about five scanlines. Actual timing and appearance on a Chromatic remain untested.
 
 ## Release 1.0.0
 
-The checked cartridge is [dist/cinder-comet.gbc](dist/cinder-comet.gbc). It is 262,144 bytes with SHA-256 `fa8b813b106eef173a4a8a0bab0ebf0412d74a1f73c87e5cd6c054f99b2298bb`. A clean archive of the source, including regeneration of all eight indexed masters, produced exactly the same bytes. Both cartridge checksums, the CGB-only flag, RAM size code and MBC type passed. The Binjgb preview served an identical file. SDCC issued optimizer diagnostic 110 on several conditional arithmetic expressions. No bank overflow or link error occurred.
+The [original cartridge](https://github.com/chrisbremmer/cinder-comet/blob/v1.0.0/dist/cinder-comet.gbc) is archived. It is 262,144 bytes with SHA-256 `fa8b813b106eef173a4a8a0bab0ebf0412d74a1f73c87e5cd6c054f99b2298bb`. A clean archive of the source, including regeneration of all eight indexed masters, produced exactly the same bytes. Both cartridge checksums, the CGB-only flag, RAM size code and MBC type passed. The Binjgb preview served an identical file. SDCC issued optimizer diagnostic 110 on several conditional arithmetic expressions. No bank overflow or link error occurred.
 
 ### Automated tests
 
@@ -51,4 +82,4 @@ python3 tools/score_sample.py
 
 ### Device checks still open
 
-No physical Chromatic, cartridge programming or electrical interruption was tested. On a future authorized hardware session, compare the ROM digest to the release. Check title startup, D-pad response, motion and borders under bright light, legibility of each core, simultaneous stop sounds, headphones and speaker. Confirm two separate cold boots preserve balance, paint and settings. Check recovery from the fork on a disposable test save. Preserve existing cartridge saves and do not perform a write without the owner's explicit instruction.
+The original version was flashed to a Chromatic. This new version has had emulator testing only. No physical power interruption was tested. On a future authorized hardware session, compare the ROM digest to the release. Check title startup, D-pad response, motion and borders under bright light, legibility of each core, simultaneous stop sounds, headphones and speaker. Confirm two separate cold boots preserve balance, paint and settings. Check recovery from the fork on a disposable test save. Preserve existing cartridge saves and do not perform a write without the owner's explicit instruction.
