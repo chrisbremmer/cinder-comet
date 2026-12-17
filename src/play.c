@@ -12,6 +12,7 @@ static void frameplay(void){
     finish();
     eyes();
     if(hit&J_A)accelerate=1;
+    if(hit&J_B){skip=1;accelerate=1;}
     if(!p.skin && !p.dim && !(frame&7))set_bkg_palette_entry(7,2,frame&8?RGB(29,14,6):RGB(21,8,6));
 }
 static void intro(void){
@@ -209,7 +210,10 @@ static void choice(void){
 static void cargo_cell(u8 i,u8 filled){
     u8 x=2+(i/3)*3,y=4+(i%3)*3;
     slab(x,y,!filled?64:g.cargo[i]>=3?82:73,3);
-    if(filled)num(x+1,y+1,g.cargo[i],1,2);
+    if(filled){
+        u16 k=POS(x+1,y+1);
+        map[k]=T('0'+g.cargo[i]);attr[k]=2;
+    }
 }
 static void cargo(void){
     u16 mask=g.marks;
@@ -227,7 +231,8 @@ static void cargo(void){
     }
     clearfx();
     audio_fx(g.marks?FX_LOCK:FX_STOP,g.marks?g.locked:1);
-    for(u8 i=0;i<15;++i)cargo_cell(i,g.cargo[i]);
+    mask=g.marks;
+    for(u8 i=0;i<15;++i,mask>>=1)if(mask&1)cargo_cell(i,1);
     stripline(17);stamp(1,17,"LOAD",2);num(6,17,g.locked,2,2);
     stamp(10,17,"TRIES",0);num(17,17,g.tries,1,0);
     for(step=0;step<(skip?8:29);++step){
@@ -273,10 +278,13 @@ static void settle(void){
         stripline(12);
         stamp(2,12,"CORES",0);num(8,12,g.locked,2,0);
         stamp(11,12,"ADD X",2);num(16,12,g.crates[g.pick],1,2);
-        ticker("FREIGHT DELIVERY");
+        u8 sum=0;
+        for(u8 i=0;i<15;++i)sum+=g.cargo[i];
+        stripline(17);stamp(1,17,"CARGO X",0);num(8,17,sum,2,0);
+        if(g.tier)stamp(11,17,"+ POT",2);
         for(step=0;step<(skip?18:64);++step){finish();if(hit&J_A)break;}
-        board(g.board);
     }
+    board(g.board);
     announce();
 }
 void startspin(void) BANKED {

@@ -86,6 +86,7 @@ void reveal(void){
     set_bkg_palette(0,8,pending);
     SHOW_BKG;
     SHOW_SPRITES;
+    keys=joypad();hit=0;
 }
 void stamp(u8 x,u8 y,const char *s,u8 c){
     u16 k=POS(x,y);

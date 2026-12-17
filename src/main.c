@@ -9,8 +9,14 @@ static void home(void){
 static void status(void){
     if(p.cash<p.stake)ticker("A REFILL AND SPIN");
     else if(route){
+        if((frame&127)==0 && (frame&128)){
+            ticker(p.charm==1?"SKY SAIL":p.charm==2?"MAGNET":"FIREBOX");
+            stamp(1,17,"S",0);num(2,17,p.station+1,1,0);
+            stamp(15,17,"A GO",0);
+            return;
+        }
         stripline(17);
-        stamp(1,17,"GO",2);num(4,17,p.miles,2,2);
+        stamp(1,17,"MI",2);num(4,17,p.miles,2,2);
         stamp(6,17,"/",5);num(7,17,10+3*p.station,2,5);
         stamp(11,17,"LEFT",0);num(16,17,p.turns,2,0);
     }else if(notice)ticker("NEW BADGE  START");

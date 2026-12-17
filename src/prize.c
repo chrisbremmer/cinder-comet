@@ -32,9 +32,9 @@ static void shower(u8 t,u8 n){
     }
 
 }
-static void buyout(void){
+static void portrait(void){
     u8 gold=g.tier==4;
-    u8 color=g.tier==1?2:g.tier==2?1:g.tier==3?1:0;
+    u8 color=g.tier==1?2:(g.tier==2||g.tier==3)?1:0;
     u8 len=skip?40:90+18*g.tier;
     if(!p.calm){
         for(u8 i=0;i<9;++i){
@@ -75,9 +75,9 @@ static const u16 fired[5][12] = {
     memcpy(pending+16,fired[g.tier]+8,8);
     center(12,tierTitle[g.tier],color);
     if(g.tier){
-        stamp(3,16,"POT",5);num(7,16,g.prize,4,0);
-        stamp(12,16,"INCL",5);
-    }else center(16,"TOTAL CREDITS",5);
+        stamp(3,16,"POT",0);num(7,16,g.prize,4,0);
+        stamp(12,16,"INCL",0);
+    }else center(16,"TOTAL CREDITS",0);
     audio_music(SONG_JACKPOT);audio_fx(g.tier?FX_JACKPOT:FX_BIG,g.tier);
     reveal();
     stage=AWARD;
@@ -114,12 +114,14 @@ void announce(void) BANKED {
         return;
     }
     if(g.tier||g.win>=g.stake*15u){
-        buyout();return;
+        portrait();return;
     }
     if(g.win>g.stake){
         u8 big=g.win>=g.stake*6;
         u8 n=skip?8:big?52:24;
-        ticker(big?"FULL STEAM!":"NET GAIN");
+        stripline(17);
+        stamp(1,17,big?"FULL STEAM":"NET GAIN",0);
+        stamp(13,17,"+",2);num(14,17,g.win-g.stake,3,2);
         audio_fx(big?FX_BIG:FX_WIN,1);
         for(step=0;step<n;++step){
             if(!(step&3)){

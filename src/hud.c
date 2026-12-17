@@ -13,15 +13,14 @@ void ledger(u32 win) BANKED {
 }
 void cabinet(void) BANKED {
     screen(CAB);board(g.board);
-    if(p.skin){
-        pending[4*7+2]=p.skin==1?RGB(7,25,26):RGB(29,8,19);
-        pending[4*7+3]=p.skin==1?RGB(24,31,31):RGB(31,22,27);
-        pending[4*7+1]=p.skin==1?RGB(4,9,15):RGB(14,3,10);
-        pending[4*0+1]=p.skin==1?RGB(6,14,18):RGB(18,4,10);
-        pending[4*0+2]=p.skin==1?RGB(14,26,29):RGB(31,14,20);
+    meters();
+    if(g.phase && g.phase!=ENG_DONE){
+        ledger(g.win-g.pay);
+        ticker("RIDE RESUMED");
+    }else{
+        ledger(g.win);
+        ticker("A SPIN  DOWN PAYS");
     }
-    meters();ledger(g.win);
-    ticker("A SPIN  DOWN PAYS");
     reveal();
 }
 
@@ -141,7 +140,10 @@ static void options(void){
             stamp(14,y,i==5?skinname[p.skin]:*values[i]?"ON":"OFF",2);
         }
         stamp(1,c+7,">",0);
-        if(c==5)center(15,p.routes?"SUMMIT ROSE":p.spins>=25?"FROST OPEN":"FROST AT 25 SPINS",6);
+        if(c==5){
+            center(14,p.spins>=25||p.routes?"FROST OPEN":"FROST AT 25 SPINS",2);
+            center(15,p.routes?"ROSE OPEN":"ROSE AT SUMMIT",6);
+        }
         ticker("A CHANGE    B BACK");
         do finish();while(!hit);
         if(hit&(J_B|J_START|J_SELECT)){save();return;}
@@ -170,7 +172,7 @@ static void stats(void){
                 stamp(1,i+12,jpname[i],i);
                 num(9,i+12,p.jacks[i],10,5);
             }
-        }else{
+        }else if(page==1){
             u8 earned=0;
             for(u8 i=0;i<8;++i){
                 u8 yes=p.badges&(1u<<i);
@@ -179,11 +181,22 @@ static void stats(void){
                 stamp(3,i+6,marks[i],yes?2:5);
             }
             stamp(4,15,"BADGES",0);num(13,15,earned,1,0);stamp(14,15,"/8",0);
+        }else{
+            center(6,"SOUVENIR CASE",2);
+            for(u8 i=0;i<6;++i){
+                u8 x=3+(i%3)*5,y=7+(i/3)*4;
+                badge(x,y,i);
+                if(!(p.collection&(1u<<i))){
+                    for(u8 j=0;j<3;++j)memset(attr+POS(x,y+j),13,3);
+                }
+                stamp(x+1,y+3,p.collection&(1u<<i)?"*":"-",0);
+            }
+            center(16,"WIN WITH EACH ICON",5);
         }
         ticker("<  PAGE    B BACK >");
         do finish();while(!hit);
         if(hit&(J_B|J_START))return;
-        page^=1;
+        page=hit&J_LEFT?(page? page-1:2):(page+1)%3;
     }
 }
 void menu(void) BANKED {
@@ -221,8 +234,8 @@ void logos(void) BANKED {
     route=0;
     reveal();
     while(1){
-        stamp(5,15,route?"  CLASSIC ":"* CLASSIC ",route?5:0);
-        stamp(5,16,!route?"  VOYAGE  ":p.inTrip?"* RESUME  ":"* VOYAGE  ",route?2:5);
+        stamp(5,15,route?"  CLASSIC ":"* CLASSIC ",route?2:0);
+        stamp(5,16,p.inTrip?(route?"* RESUME  ":"  RESUME  "):(route?"* VOYAGE  ":"  VOYAGE  "),route?0:2);
         if(!p.calm){
             for(u8 i=0;i<7;++i){
                 u8 t=(frame+33*i)&127;
@@ -251,7 +264,7 @@ void voyage(void) BANKED {
         center(10,stops[p.station],0);
         center(11,"12 SPINS PER STOP",0);
         center(12,"TICKET OR WILD +1",2);
-        center(13,"EACH FALL +1",2);
+        center(13,"EACH FALL +1 MILE",2);
         center(14,"<             >",0);
         center(14,charmLabel[c],0);
         center(15,c==0?"2 MORE FREE SPINS":c==1?"4 FREIGHT TRIES":"+1X ON FALLS",6);
@@ -265,9 +278,11 @@ void voyage(void) BANKED {
     p.miles=0;save();
 }
 void result(void) BANKED {
-    stage=RESULT;
-    screen(CROSS);reveal();
+    screen(CROSS);reveal();stage=RESULT;
     center(11,p.finished==1?"STATION REACHED":p.finished==2?"SUMMIT REACHED":"OUT OF STEAM",0);
+    stripline(14);
+    stamp(3,14,"MILES",2);num(9,14,p.miles,2,0);
+    stamp(11,14,"/",5);num(12,14,10+3*(p.finished==3?p.station:p.station-1),2,5);
     center(13,p.finished==1?"NEXT STOP":p.finished==2?"ROSE PAINT OPEN":"TRY A NEW ROUTE",2);
     center(16,"A CONTINUE",5);
     audio_fx(p.finished==3?FX_BACK:FX_UNLOCK,0);

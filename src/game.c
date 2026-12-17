@@ -30,6 +30,14 @@ void screen(u8 id){
     else if(id==PRIZE){SWITCH_ROM(7);PLATE(jackpot);}
     else if(id==CROSS){SWITCH_ROM(11);PLATE(junction);}
     SWITCH_ROM(old);
+    if(id==CAB && p.skin){
+        pending[4*7+2]=p.skin==1?RGB(7,25,26):RGB(29,8,19);
+        pending[4*7+3]=p.skin==1?RGB(24,31,31):RGB(31,22,27);
+        pending[4*7+1]=p.skin==1?RGB(4,9,15):RGB(14,3,10);
+        pending[4*0+1]=p.skin==1?RGB(6,14,18):RGB(18,4,10);
+        pending[4*0+2]=p.skin==1?RGB(14,26,29):RGB(31,14,20);
+    }
+
 }
 void center(u8 row,const char *s,u8 color){
     u8 len=strlen(s);
