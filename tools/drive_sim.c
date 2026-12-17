@@ -7,13 +7,31 @@
 
 typedef unsigned long long Count;
 
+/* Conditional on a fresh walking column, the remaining cells are independent.
+ * Return the expected sum of landing line prices before the multiplier. */
+static double landing_mean(unsigned column) {
+    static const unsigned weights[6] = {54,52,46,42,35,27};
+    uint8_t prices[18];
+    engine_table(prices);
+    double total = 0;
+    for (unsigned i = 0; i < 6; ++i) {
+        double q = weights[i]/256.0;
+        for (unsigned n = 3; n <= 5; ++n) {
+            double p = pow(q,n-(column<=n));
+            if (n<5) p -= pow(q,n+1-(column<=n+1));
+            total += prices[3*i+n-3]*p;
+        }
+    }
+    return 5*total;
+}
+
 static void run(unsigned n, unsigned route, unsigned seed) {
     Engine e;
     Drive d = {0};
     engine_init(&e, seed);
     unsigned histogram[16] = {0}, launches = 0, jackpots = 0, scales = 0, max = 0;
     unsigned hits = 0, gain = 0, triggers = 0, first = 0, secret = 0;
-    Count base = 0, bonus = 0, secret_pay = 0, sq = 0, falls = 0;
+    Count base = 0, bonus = 0, secret_pay = 0, sq = 0, falls = 0, line[5] = {0};
     for (unsigned i = 0; i < n; ++i) {
         drive_spin(&e, &d, 1);
         base += e.pay;
@@ -24,6 +42,7 @@ static void run(unsigned n, unsigned route, unsigned seed) {
             if (e.phase == ENG_CHOICE) ++triggers;
             drive_next(&e, &d, e.phase == ENG_CHOICE ? route : 0);
             if (e.bonus == ENG_DRIVE) {
+                if (e.phase == ENG_EXPAND) line[e.dragon-1] += e.pay/e.mult;
                 if (d.jackpot) secret_pay += e.pay;
                 else bonus += e.pay;
             } else base += e.pay;
@@ -55,6 +74,11 @@ static void run(unsigned n, unsigned route, unsigned seed) {
     printf("falls 0..15");
     for(unsigned j=0;j<=15;++j) printf(" %u",histogram[j]);
     putchar('\n');
+    if (launches) {
+        for (unsigned c = 5; c; --c)
+            printf("column %u raw landing EV %.6f, observed %.6f\n",
+                   c,landing_mean(c),line[c-1]/(double)launches);
+    }
     assert(scales == launches*DRIVE_LIMIT + d.scales);
 }
 

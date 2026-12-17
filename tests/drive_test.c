@@ -127,7 +127,8 @@ static void long_run(void) {
     engine_init(&e,0x278bb159u);
     for (unsigned i = 0; i < 400000; ++i) {
         unsigned k = 1 + (i/3)%10;
-        Engine original = e;
+        Engine original;
+        memcpy(&original,&e,sizeof e);
         unsigned old = d.scales, old_charge = d.charge;
         unsigned seen = 0, rolls = 0, expand = 0;
         drive_spin(&e,&d,k);
