@@ -38,6 +38,7 @@ void hardware(void){
     VBK_REG=1;
     set_bkg_data(0,128,icons);
     set_bkg_data(128,88,icons+2048);
+    set_bkg_data(216,40,huge);
     VBK_REG=0;
     set_bkg_data(192,64,typeface);
     set_sprite_data(0,sizeof(flecks)/16,flecks);
@@ -93,4 +94,19 @@ void board(u8 *cells){
         paint(r,strip,0);
         cells+=3;
     }
+}
+void badge(u8 x,u8 y,u8 id){
+    u8 t=27*id;
+    for(u8 j=0;j<3;++j){
+        u16 k=POS(x,y+j);
+        for(u8 i=0;i<3;++i){
+            map[k]=t;attr[k++]=ink[t++];
+        }
+    }
+}
+void centered(u8 x,u8 y,u32 n,u8 span,u8 c){
+    u8 len=n<10?1:n<100?2:n<1000?3:n<10000?4:n<100000?5:n<1000000?6:7;
+    memset(map+POS(x,y),T(' '),span);
+    memset(attr+POS(x,y),c,span);
+    num(x+(span-len)/2,y,n,len,c);
 }

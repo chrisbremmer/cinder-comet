@@ -26,6 +26,9 @@ void screen(u8 id){
     hardware();
     scene=id;
     if(id==CAB){SWITCH_ROM(5);PLATE(cabinet);}
+    else if(id==TITLE){SWITCH_ROM(6);PLATE(title);}
+    else if(id==PRIZE){SWITCH_ROM(7);PLATE(jackpot);}
+    else if(id==CROSS){SWITCH_ROM(11);PLATE(junction);}
     SWITCH_ROM(old);
 }
 void center(u8 row,const char *s,u8 color){
@@ -51,5 +54,8 @@ void main(void){
     load();
     engine_table(price);
     audio_mix(p.music,p.sfx);
+    #ifdef FIXED_SEED
+    if(!loaded){g.rng=FIXED_SEED;loaded=1;}
+    #endif
     run();
 }

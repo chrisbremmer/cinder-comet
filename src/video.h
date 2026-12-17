@@ -22,6 +22,8 @@ void reveal(void);
 void stamp(u8 x,u8 y,const char *s,u8 c);
 void num(u8 x,u8 y,u32 n,u8 len,u8 color);
 void paint(u8 r,u8 *strip,u8 shift);
+void badge(u8 x,u8 y,u8 id);
+void centered(u8 x,u8 y,u32 n,u8 span,u8 c);
 void board(u8 *cells);
 void obj(u8 id,u8 x,u8 y,u8 shape,u8 color);
 extern u8 frame,keys,hit,late;

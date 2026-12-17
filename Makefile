@@ -26,3 +26,13 @@ preview: all
 	"$(PYTHON)" tools/preview.py
 	"$(PYTHON)" -m http.server 8765 --bind 127.0.0.1 --directory build/web
 .PHONY: audio sim preview
+math: build/simulate
+	$(CC) -std=c11 -O3 -Isrc tests/engine_test.c -lm -o build/engine_test
+	./build/engine_test
+	"$(PYTHON)" tests/theory.py
+rom-test: all build/simulate
+	"$(PYTHON)" tests/rom_math.py
+seed ?= 0xdba10702UL
+replay: build/art.h
+	$(LCC) $(FLAGS) -DFIXED_SEED=$(seed) -o build/replay.gbc src/*.c build/art*.c
+.PHONY: math rom-test replay

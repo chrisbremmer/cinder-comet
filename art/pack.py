@@ -23,7 +23,7 @@ def tile(data):
             out.append(sum(((data[y*8+x]>>b)&1)<<(7-x) for x in range(8)))
     return bytes(out)
 def block(p,x,y):
-    data=list(p.crop((x,y,x+8,y+8)).getdata())
+    data=list(p.crop((x,y,x+8,y+8)).tobytes())
     palettes=Counter(v//4 for v in data if v%4)
     return tile(data),palettes.most_common(1)[0][0] if palettes else 0
 
@@ -40,7 +40,7 @@ for s in range(8):
 emit(4,'icons',gfx)
 # Kept in fixed ROM for quick access from the reel compositor
 emit(0,'ink',attrs)
-for bank,name in enumerate(['cabinet','title','jackpot'],5):
+for bank,name in enumerate(['cabinet','title','jackpot','junction'],5):
     path=Path('art',name+'.png')
     if not path.exists():continue
     p=Image.open(path)
@@ -55,6 +55,7 @@ for bank,name in enumerate(['cabinet','title','jackpot'],5):
     n=len(tiles)
     assert n<=(192 if name=='cabinet' else 384),n
     print(name,n)
+    if name=='junction':bank=11
     emit(bank,name+'_pal',palette(p),16)
     emit(bank,name+'_pic',list(b''.join(tiles)))
     emit(bank,name+'_map',ids+flags)
@@ -69,7 +70,7 @@ forms={
 'S':'0f10100e01011e','T':'1f040404040404','U':'1111111111110e',
 'V':'11111111110a04','W':'11111115151b11','X':'11110a040a1111',
 'Y':'11110a04040404','Z':'1f01020408101f',
-'0':'0e11131519110e','1':'040c040404040e','2':'1e01010e10101f',
+'0':'0e11111111110e','1':'040c040404040e','2':'1e01010e10101f',
 '3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e',
 '6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e',
 '9':'0e11110f01010e','!':'04040404040004','?':'0e110102040004',
@@ -99,3 +100,20 @@ for i,mask in enumerate(stars):
     sprites.extend(tile([(3 if y<4 or i!=2 else 2) if rows[y]&(128>>x) else 0
                          for y in range(8) for x in range(8)]))
 emit(4,'flecks',sprites)
+# Oversized counting digits and metallic frame corners
+glyphs=[]
+for digit in '0123456789':
+    rows=bytes.fromhex(forms[digit])
+    pixels=[0]*256
+    for y,row in enumerate(rows):
+        for x in range(5):
+            if row&(16>>x):
+                for a in range(3):
+                    for b in range(2):
+                        k=(2*y+b)*16+x*3+a
+                        pixels[k]=3 if y<3 else 2
+                        pixels[k+17]=1
+    for y in (0,8):
+        for x in (0,8):
+            glyphs.extend(tile([pixels[(y+j)*16+x+i] for j in range(8) for i in range(8)]))
+emit(4,'huge',glyphs)

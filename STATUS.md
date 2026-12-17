@@ -1,3 +1,3 @@
 # Status
 
-First playable cartridge is in local Binjgb and PyBoy. Independent reels, real payouts and a mirrored journal work. Next add menus, the station campaign and feature art.
+Reels, score, title, ledger, settings, journals and tests are integrated. 12 seeded trials in PyBoy agree with the simulator through four jackpots and interrupted features. Next animate freight, wire Voyage scoring and count-up scenes.
