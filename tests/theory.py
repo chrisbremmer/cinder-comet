@@ -197,7 +197,8 @@ def maximum(mults, tickets):
     high = max(value(0, m, True) for m in masks)
     print(f"{mults}, {tickets} surviving tickets. All-train witness {low[1]:04x} "
           f"pays {low[0]}, upper bound {high}")
-    return low[0], high
+    assert low[0] == high
+    return high
 
 
 if __name__ == "__main__":
@@ -215,6 +216,6 @@ if __name__ == "__main__":
     for heat in (0, 1):
         base = (1, 2+heat, 3+heat, 4+heat)
         free = (2, 3+heat, 4+heat, 5+heat)
-        maximum(base, 3)
+        assert maximum(base, 3) == (555, 720)[heat]
         # Three raw tickets can lose at most two under the first wild expansion.
-        maximum(free, 1)
+        assert maximum(free, 1) == (930, 1125)[heat]
