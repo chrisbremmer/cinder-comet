@@ -52,6 +52,12 @@ static void readslot(volatile Record *r,u8 slot){
         q->e.dragon>5 || q->drive.active>1 || q->drive.stake>10 || q->drive.falls>15 ||
         (q->drive.active && (!q->drive.stake || q->e.left>4 ||
             q->e.used+q->e.left!=5 || q->e.phase<ENG_ROLL || q->e.phase>ENG_EXPAND || q->mode!=2 || q->e.bonus!=ENG_DRIVE)))return;
+    if(q->e.phase && (q->e.stake<1 || q->e.stake>10))return;
+    if(q->e.mod>3 || q->e.pick>2 || q->e.fall>3 || q->e.mult>8 ||
+        q->cash>LIMIT || q->turns>12 || q->checkpoint>11)return;
+    if(q->e.phase==ENG_EXPAND && !q->e.dragon)return;
+    if(q->inTrip && q->station==3 && q->finished!=4)return;
+    if(q->finished==4 && (!q->rival || !q->hull || q->station!=3 || q->heat>5))return;
     for(u8 j=0;j<15;++j)if(q->e.board[j]>7)return;
     for(u8 j=0;j<4;++j)if(q->recent[j].tier>5)return;
     if(loaded && (u16)(work.seq-seq)>=0x8000)return;

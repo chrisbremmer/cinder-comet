@@ -123,7 +123,7 @@ def case(seed, route=0, crate=1, cycle=None, quick=False, stake=1, bank=1000):
     hook(gb, "engine_spin", inject)
     hook(gb, "save", capture)
     if quick:
-        gb.memory[P+109] = 1
+        gb.memory[P+109] = int(quick)
     press(gb, "a")
     cycled = fork = picked = False
     for frame in range(5200):
@@ -168,6 +168,10 @@ def case(seed, route=0, crate=1, cycle=None, quick=False, stake=1, bank=1000):
         assert word(gb.memory, 55) == 7
         assert word(gb.memory, 106) == stake
         assert word(gb.memory, 80, 4) == gross
+        slip=sum(word(gb.memory,i,4) for i in (132,136,140))
+        if word(gb.memory,58)==2:slip+=word(gb.memory,16,2)
+        assert slip==gross, (slip,gross)
+        assert word(gb.memory,144)==sum(r["phase"]=="fall" for r in expected)
         assert word(gb.memory, 69, 2) == (0, 5, 12, 25, 80)[tier] * stake
         for j in range(4):
             assert word(gb.memory, 84 + j*4, 4) == int(j+1 == tier)
@@ -189,6 +193,8 @@ if __name__ == "__main__":
     case(0x2ad5305c, 1, 0, "hold")
     case(0x2ad5305c, 1, 2, "pick")
     case(0x2ad5305c, 1, 0, quick=True)
+    case(0x2ad5305c, 1, 0, quick=2)
+    case(0xdba10702, quick=2)
     case(0x2ad5305c, 1, 0, stake=10)
     case(0xdba10702, 0, cycle="free", stake=10)
     case(0x1a24d3b5, bank=9, stake=10)

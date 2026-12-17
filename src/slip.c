@@ -45,7 +45,8 @@ void receipt(void) BANKED {
         center(12,"------------------",7);
         line(13,"GROSS",g.win,0);
         if(g.win<g.stake)line(14,"NET LOSS",g.stake-g.win,5);
-        else line(14,"NET GAIN",g.win-g.stake,g.win==g.stake?5:2);
+        else if(g.win==g.stake)line(14,"TIE",0,5);
+        else line(14,"NET GAIN",g.win-g.stake,2);
         if(p.cash==LIMIT)center(15,"BEFORE BANK CAP",5);
     }
     ticker("B BACK TO REELS");

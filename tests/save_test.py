@@ -126,7 +126,7 @@ def check_corruption(data):
             bad[start+offset] ^= 1
             assert boot(bad) == expected, (start, offset)
         # A forged CRC does not legitimize an unknown version or invalid phase.
-        for offset, invalid in ((1, 99), (4+123, 3), (4+126, 55), (4+55, 255), (4+106, 0)):
+        for offset, invalid in ((1, 99), (4+123, 3), (4+126, 55), (4+68, 3), (4+22, 8), (4+55, 255), (4+106, 0)):
             assert boot(rewrite(fresh, start, offset, bytes([invalid]))) == expected
     bad = bytearray(data)
     for start in SLOTS:

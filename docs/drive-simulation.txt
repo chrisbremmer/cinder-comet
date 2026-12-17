@@ -1,0 +1,20 @@
+route 0 starts 20000000 seed 0x1234abcd
+Classic 1.01958030, Drive 0.21148590, jackpot 0.02003000, total 1.25109620 SD 5.602254 max 336
+hit 0.219663, profit 0.139838, junctions 490299, scales 10335051, launches 258376, jackpots 4006
+mean interval 77.4066, mean extra return 17.9209, mean falls 2.8741, first launch 79 first jackpot 15688
+falls 0..15 10672 38436 62967 63468 45209 23945 9673 3026 802 152 24 2 0 0 0 0
+column 5 raw landing EV 0.338095, observed 0.337822
+column 4 raw landing EV 0.547105, observed 0.544528
+column 3 raw landing EV 1.555101, observed 1.559917
+column 2 raw landing EV 1.555101, observed 1.554990
+column 1 raw landing EV 1.555101, observed 1.554881
+route 1 starts 20000000 seed 0x1234abcd
+Classic 1.04678440, Drive 0.21183505, jackpot 0.02027000, total 1.27888945 SD 5.383735 max 318
+hit 0.223963, profit 0.144452, junctions 490436, scales 10332922, launches 258323, jackpots 4054
+mean interval 77.4225, mean extra return 17.9701, mean falls 2.8723, first launch 77 first jackpot 719
+falls 0..15 10904 38684 62384 63441 45335 23787 9734 3101 769 162 20 1 1 0 0 0
+column 5 raw landing EV 0.338095, observed 0.339273
+column 4 raw landing EV 0.547105, observed 0.547609
+column 3 raw landing EV 1.555101, observed 1.560291
+column 2 raw landing EV 1.555101, observed 1.554972
+column 1 raw landing EV 1.555101, observed 1.559962
