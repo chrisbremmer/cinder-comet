@@ -1,3 +1,3 @@
 # Status
 
-Reel video test passed. Native audio integrated into stress scene. Next connect gameplay and the save journal.
+First playable cartridge is in local Binjgb and PyBoy. Independent reels, real payouts and a mirrored journal work. Next add menus, the station campaign and feature art.

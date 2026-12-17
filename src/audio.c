@@ -3,7 +3,7 @@
 
 /* The five notes of the train whistle, E B D B G, recur in the lead,
  * the brake chords and the winning cadence. Each row is one measure.
- * An empty step lets the previous note decay. A + marks a quiet echo. */
+ * An empty step lets the previous note decay. e() marks a quiet echo. */
 enum {
     C2=1,Cs2,D2,Eb2,E2,F2,Fs2,G2,Ab2,A2,Bb2,B2,
     C3,Cs3,D3,Eb3,E3,F3,Fs3,G3,Ab3,A3,Bb3,B3,
@@ -355,7 +355,7 @@ void audio_fx(uint8_t event, uint8_t step) BANKED {
     case FX_STOP:
     case FX_SCATTER:
     case FX_LOCK:
-        transpose = scale[step & 3u];
+        transpose = scale[step > 4 ? 4 : step];
         break;
     case FX_DROP:
     case FX_MULT:
