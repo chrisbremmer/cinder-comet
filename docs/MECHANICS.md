@@ -1,0 +1,35 @@
+# Mechanics study
+
+Design exploration, December 2026. The options below inform the design. See MATH.md for the rules actually built. All suggested awards are local fictional credits.
+
+## What reads in a 160 × 144 window?
+
+| Publicly documented behavior | Handheld design implication |
+| --- | --- |
+| [Big Time Gaming](https://www.bigtimegaming.com/games/max-megaways/) varies the height of individual reels, turns reels wild, and lets players reveal enhancements to a free round. [NetEnt's math lead](https://games.netent.com/posts/behind-the-scenes-with-henrik-net-ent-math-lead) discusses walking wilds, ways and chained play. | In a ways game the count of candidate paths is the product of reel heights. A 5 × 3 grid already has 243 full paths. Highlighting all cells can explain the match, but the payout multiplicity can be hard to infer. Fixed lines are easier to teach when each pays exactly once. Show each marked line or the aggregate matched cells. |
+| [Play’n GO](https://www.playngo.com/posts/fate-of-dead-blitzways) describes clusters, falling symbols, sticky wilds and wild upgrades. [A designer interview](https://www.playngo.com/post/gravitating-towards-gargantoonz-play-n-go-s-latest-slot-release) discusses touching groups of five on a 7 × 7 grid and larger merged wilds. | A cluster is a good unit to animate. Seven rows in a 96 px play area leave only 13 px for each icon. Use a smaller board and reuse the cascade animation for marked line cells. Gravity should preserve vertical order and remove a cell only once even on overlapping lines. |
+| [Aristocrat](https://www.aristocratgaming.com/us/games/us-louies-gold-xtra-cash) describes value locks that reset a counter, open additional rows or improve values. [Another example](https://www.aristocratgaming.com/asia/games/asia-great-king) links a filled screen to the top award. | A single visible countdown and fixed positions are easy to audit. Refresh only when at least one previously empty position fills. The board then gives both a completion percentage and a strict bound on bonus length. Numeric labels should remain visible while neighboring positions move. |
+| [NetEnt](https://netent.com/games/santa-vs-rudolf) describes two wilds that move toward one another, collision-triggered free games and staged picks. [A collection ladder](https://netent.com/games/halloween-jack) links collected icons to progressively larger walking wilds. | Moving one large silhouette per turn communicates persistence. Show where a transformation begins. A visible meter should always have a real threshold. If picks show unselected prizes, commit the whole set before input and save it. An explicit choice of rule sets gives agency without pretending hidden prizes involve skill. |
+| [IGT](https://www.igt.com/products-and-services/gaming/multi-level-progressives) documents pick, wheel, hold and free-round options. [Its linked feature example](https://www.igt.com/promotions/mystery-of-the-lamp) includes visually accumulating meters and three possible upgrades. [Big Time Gaming](https://www.bigtimegaming.com/news/bonanza-more-gold) describes wheels, a rising multiplier, retriggers and transformations. | Prefer a short list of fully explained outcomes. Wheels should use sector areas that correspond to probabilities. Keep mystery reveals separate from initial symbol scoring. Cap multipliers, free-spin retriggers and cascade length in advance and show the cap. One distinct transition sound per stage makes a multi-stage round easier to follow. |
+
+## Probability and implementation choices
+
+[Shackleford's worked calculation](https://wizardofodds.com/games/slots/appendix/2/) illustrates the dot product of award and probability. There are several useful ways to generate the initial board.
+
+* A physical cyclic strip per column is simple to animate. Adjacent cells are correlated, so the count distribution for special symbols must be computed from strip windows.
+* Independent weighted cells make trigger frequencies binomial and make individual fixed-line returns easy to enumerate. Powers of two are particularly useful on an 8-bit processor. A byte can map directly into intervals without division or biased remainders.
+* Selecting awards first and looking up boards makes tail weights explicit but requires a large board library or a solver. It also makes accidental repeated layouts and misleading anticipation easier to introduce. Prefer evaluating the visible symbols.
+
+Expected initial line pay follows from linearity even with overlapping lines. Multiplying a single line's hit probability by the line count does **not** give the probability of at least one win. For cascades, survivors carry information about prior comparisons. Simulate the actual state transitions instead of assuming independent redraws of the whole board.
+
+For a hold game with n gaps, r chances and independent per-gap probability p, the next number of locks has a binomial distribution. A zero moves to (n,r−1). A positive k moves to (n−k,R) with R the reset count. Terminal states have n=0 or r=0. At most nR turns remain, so the table of terminal probabilities can be computed exactly by dynamic programming. If jackpots advance once per paid game and their per-game hit probability is constant, the time between hits is geometric. Capped increments require the truncated tail sum. Choice-dependent play needs separately stated strategies.
+
+Measure the complete paid cycle, including no-stake child events. Report gross return, strictly positive net frequency, tie frequency, volatility and tail counts separately. Compare initial analytic moments against the identical code paths used on the cartridge. Run multiple seeds, count maximum chain lengths, force each boundary, and test exact replay through serialization. Keep gameplay randomness independent of presentation.
+
+## Presentation and honesty
+
+Dixon et al. found sound can lead to overestimation of winning frequency ([study](https://pubmed.ncbi.nlm.nih.gov/23821220/)). A [later experiment](https://pubmed.ncbi.nlm.nih.gov/38169673/) found celebration of partial returns led to overestimation in a large online sample. Reserve profit fanfares for payouts above the stake. Use a neutral stake-return indicator on a tie. Animate genuine reel stops without manufacturing near misses. Show exact conditions for persistent progress, separate free refills from winnings and never vary base weights in response to play history.
+
+## Independent sketch — Furnace Choir
+
+A steam locomotive carries a traveling pipe organ. Five brass pipes share a coal-black cabinet with a warm vermilion firebox. A line strike opens the corresponding pipe valves. A second fall ignites a column and plays a new voice in a climbing chord. Free play sustains the chord across stops. The alternate lock game fills the boiler with numbered coals, each new coal restoring three breaths. The train whistle resolves the chord when the boiler fills. This concept ties motion, audio and progression together. Its main cost is keeping five vertical pipes distinct from the moving reels at small scale.
