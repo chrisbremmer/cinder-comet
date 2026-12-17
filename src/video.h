@@ -17,6 +17,9 @@ typedef uint32_t u32;
 #define attr ((u8*)0xd240)
 void plane(void);
 void hardware(void);
+void upload(u16 dst, const u8 *tiles, u8 count);
+void cabinet_gfx(void);
+extern u16 pending[32];
 void finish(void);
 void reveal(void);
 void stamp(u8 x,u8 y,const char *s,u8 c);

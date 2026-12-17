@@ -183,8 +183,8 @@ static void choice(void){
     stage=FORK;
     while(1){
         center(10,"TICKET JUNCTION",6);
-        stamp(1,12,c?"  SKY   ":"* SKY   ",c?5:0);
-        stamp(10,12,c?"* FREIGHT":"  FREIGHT",c?0:5);
+        stamp(1,12,c?"  SKY   ":"* SKY   ",c?2:0);
+        stamp(10,12,c?"* FREIGHT":"  FREIGHT",c?0:2);
         stripline(14);stripline(15);
         if(c){
             center(14,g.mod==2?"4 TRIES PER LOCK":"3 TRIES PER LOCK",2);
@@ -200,8 +200,11 @@ static void choice(void){
     }
     engine_next(&g,c);save();
     audio_music(c?SONG_HOLD:SONG_FREE);
-    cabinet();
+    screen(CAB);
     board(prior);
+    meters();ledger(g.win-g.pay);
+    ticker(c?"NIGHT FREIGHT":"SKY RIDE");
+    reveal();
 }
 static void cargo_cell(u8 i,u8 filled){
     u8 x=2+(i/3)*3,y=4+(i%3)*3;
@@ -211,6 +214,7 @@ static void cargo_cell(u8 i,u8 filled){
 static void cargo(void){
     u16 mask=g.marks;
     for(u8 i=0;i<15;++i,mask>>=1) cargo_cell(i,g.cargo[i] && !(mask&1));
+    if(g.marks && g.locked==g.count)ticker("LOCKING TICKETS");
     stage=HOLD;
     audio_fx(FX_SPIN,1);
     for(step=0;step<(skip?6:19);++step){
@@ -261,6 +265,7 @@ static void settle(void){
     if(g.bonus==ENG_FREIGHT){
         stage=COUNT;
         audio_fx(FX_PICK,g.pick);
+        stripline(4);stripline(5);center(4,"CRATE OPENED",2);
         for(u8 j=0;j<3;++j){
             slab(3+j*5,7,j==g.pick?82:73,3);
             num(4+j*5,8,g.crates[j],1,j==g.pick?2:5);

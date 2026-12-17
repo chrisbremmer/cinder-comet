@@ -88,8 +88,11 @@ def restart(gb, capture=None):
     return start(sram.getvalue(), capture)
 
 
-def case(seed, route=0, crate=1, cycle=None, quick=False):
+def case(seed, route=0, crate=1, cycle=None, quick=False, stake=1, bank=1000):
     expected = reference(seed, route, crate)
+    for row in expected:
+        for key in ("paid", "gross"):
+            row[key] = str(stake * int(row[key]))
     recorded = []
     gb = start()
     for _ in range(250):
@@ -97,6 +100,7 @@ def case(seed, route=0, crate=1, cycle=None, quick=False):
             break
         gb.tick()
     assert gb.memory[SYM["stage"]] == READY, "startup did not reach the cabinet"
+    gb.tick(4)  # Allow the prior confirm button to be released after the transition.
     assert word(gb.memory, 72, 4) == 1000
 
     def inject(console):
@@ -110,6 +114,12 @@ def case(seed, route=0, crate=1, cycle=None, quick=False):
         if not recorded or row != recorded[-1]:
             recorded.append(row)
 
+    if stake == 10:
+        press(gb, "left")
+        gb.tick(12)
+    assert word(gb.memory, 106) == stake
+    if bank != 1000:
+        gb.memory[P+72:P+76] = list(bank.to_bytes(4, "little"))
     hook(gb, "engine_spin", inject)
     hook(gb, "save", capture)
     if quick:
@@ -150,17 +160,23 @@ def case(seed, route=0, crate=1, cycle=None, quick=False):
     for i, (seen, want) in enumerate(zip(recorded, expected)):
         diff = {k: (seen[k], v) for k, v in want.items() if seen[k] != v}
         assert not diff, (hex(seed), i, "ROM versus host", diff)
-    total = 999 + int(expected[-1]["gross"])
+    gross, tier = int(expected[-1]["gross"]), int(expected[-1]["tier"])
+    total = min(9999999, (1000 if bank < stake else bank) - stake + gross)
     for _ in range(2):
         assert word(gb.memory, 72, 4) == total, (hex(seed), "cash", word(gb.memory, 72, 4), total)
         assert word(gb.memory, 76, 4) == 1
         assert word(gb.memory, 55) == 7
+        assert word(gb.memory, 106) == stake
+        assert word(gb.memory, 80, 4) == gross
+        assert word(gb.memory, 69, 2) == (0, 5, 12, 25, 80)[tier] * stake
+        for j in range(4):
+            assert word(gb.memory, 84 + j*4, 4) == int(j+1 == tier)
         if _ == 0:
             gb = restart(gb)
             gb.tick(60)
     gb.stop(False)
     print(f"PASS {seed:08x} route {route} crate {crate} restart {cycle or '-'} "
-          f"fast {int(quick)} steps {len(recorded)} cash {total}", flush=True)
+          f"fast {int(quick)} stake {stake} steps {len(recorded)} cash {total}", flush=True)
 
 
 if __name__ == "__main__":
@@ -173,3 +189,7 @@ if __name__ == "__main__":
     case(0x2ad5305c, 1, 0, "hold")
     case(0x2ad5305c, 1, 2, "pick")
     case(0x2ad5305c, 1, 0, quick=True)
+    case(0x2ad5305c, 1, 0, stake=10)
+    case(0xdba10702, 0, cycle="free", stake=10)
+    case(0x1a24d3b5, bank=9, stake=10)
+    case(0x8d8fb6c6, bank=9999999, stake=10)

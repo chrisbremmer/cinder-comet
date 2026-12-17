@@ -23,33 +23,69 @@ void finish(void){
     hit=keys&~prev;
     audio_tick();
 }
+u16 pending[32];
+static const u16 dark[32]={
+    4162,4162,4162,4162,4162,4162,4162,4162,
+    4162,4162,4162,4162,4162,4162,4162,4162,
+    4162,4162,4162,4162,4162,4162,4162,4162,
+    4162,4162,4162,4162,4162,4162,4162,4162
+};
 void plane(void){
-    DISPLAY_OFF;
+    vsync();
+    HIDE_SPRITES;
+    set_bkg_palette(0,8,dark);
     for(u8 i=0;i<40;i++)hide_sprite(i);
     move_bkg(0,0);
     memset(map,T(' '),576);
     memset(attr,0,576);
 }
+// Aligned ROM-to-VRAM transfers, at most 88 blocks per blank.
+// The LCD stays on. The visible screen is solid midnight during a swap.
+void upload(u16 dst,const u8 *tiles,u8 count){
+    while(count){
+        u8 chunk=count>88?88:count;
+        vsync();
+        HDMA1_REG=(u16)tiles>>8;
+        HDMA2_REG=(u16)tiles;
+        HDMA3_REG=(dst>>8)&31;
+        HDMA4_REG=dst;
+        HDMA5_REG=chunk-1;
+        audio_tick();
+        tiles+=chunk*16u;
+        dst+=chunk*16u;
+        count-=chunk;
+    }
+}
+void cabinet_gfx(void){
+    u8 old=CURRENT_BANK;
+    SWITCH_ROM(4);
+    VBK_REG=1;
+    upload(0x9000,icons,128);
+    upload(0x8800,icons+2048,88);
+    VBK_REG=0;
+    upload(0x9400,special,64);
+    upload(0x8800,special+1024,14);
+    SWITCH_ROM(old);
+}
 void hardware(void){
     u8 old=CURRENT_BANK;
     SWITCH_ROM(4);
-    set_bkg_palette(0,8,colors);
+    memcpy(pending,colors,64);
     set_sprite_palette(0,8,colors);
     VBK_REG=1;
-    set_bkg_data(0,128,icons);
-    set_bkg_data(128,88,icons+2048);
-    set_bkg_data(216,40,huge);
+    upload(0x8d80,huge,40);
     VBK_REG=0;
-    set_bkg_data(192,64,typeface);
-    set_bkg_data(64,78,special);
-    set_sprite_data(0,sizeof(flecks)/16,flecks);
+    upload(0x8c00,typeface,64);
+    upload(0x8000,flecks,sizeof(flecks)/16);
     SWITCH_ROM(old);
 }
 void reveal(void){
+    vsync();
     present();
+    vsync();
+    set_bkg_palette(0,8,pending);
     SHOW_BKG;
     SHOW_SPRITES;
-    DISPLAY_ON;
 }
 void stamp(u8 x,u8 y,const char *s,u8 c){
     u16 k=POS(x,y);

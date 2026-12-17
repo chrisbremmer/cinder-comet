@@ -14,11 +14,11 @@ void ledger(u32 win) BANKED {
 void cabinet(void) BANKED {
     screen(CAB);board(g.board);
     if(p.skin){
-        set_bkg_palette_entry(7,2,p.skin==1?RGB(7,25,26):RGB(29,8,19));
-        set_bkg_palette_entry(7,3,p.skin==1?RGB(24,31,31):RGB(31,22,27));
-        set_bkg_palette_entry(7,1,p.skin==1?RGB(4,9,15):RGB(14,3,10));
-        set_bkg_palette_entry(0,1,p.skin==1?RGB(6,14,18):RGB(18,4,10));
-        set_bkg_palette_entry(0,2,p.skin==1?RGB(14,26,29):RGB(31,14,20));
+        pending[4*7+2]=p.skin==1?RGB(7,25,26):RGB(29,8,19);
+        pending[4*7+3]=p.skin==1?RGB(24,31,31):RGB(31,22,27);
+        pending[4*7+1]=p.skin==1?RGB(4,9,15):RGB(14,3,10);
+        pending[4*0+1]=p.skin==1?RGB(6,14,18):RGB(18,4,10);
+        pending[4*0+2]=p.skin==1?RGB(14,26,29):RGB(31,14,20);
     }
     meters();ledger(g.win);
     ticker("A SPIN  DOWN PAYS");
@@ -239,9 +239,8 @@ void logos(void) BANKED {
     }
 }
 void voyage(void) BANKED {
-    stage=TRIP;
     screen(CROSS);audio_music(SONG_QUEST);
-    reveal();
+    reveal();stage=TRIP;
     if(!p.inTrip){
         p.station=p.turns=p.charm=p.miles=0;
         p.inTrip=1;

@@ -18,17 +18,23 @@ static void jumbo(u32 value,u8 c){
 }
 static void shower(u8 t,u8 n){
     if(p.calm)return;
+    u8 drift=0,life=t,coin=0;
     for(u8 i=0;i<n;++i){
-        u8 life=t+i*21;
-        u8 x=(i*37+(life>>2))%154;
-        u8 y=(life*(1+(i&1)))&127;
+        u8 x=drift+(life>>2);
+        if(x>=154)x-=154;
+        u8 y=(i&1?life+life:life)&127;
         if(y>87 && scene==PRIZE)y=145;
-        obj(i,x,y,(life&4)?2:1,i%3?0:4);
+        obj(i,x,y,(life&4)?2:1,coin?0:4);
+        drift+=37;
+        if(drift>=154)drift-=154;
+        life+=21;
+        if(++coin>=3)coin=0;
     }
+
 }
 static void buyout(void){
     u8 gold=g.tier==4;
-    u8 color=g.tier==1?2:g.tier==2?3:g.tier==3?1:0;
+    u8 color=g.tier==1?2:g.tier==2?1:g.tier==3?1:0;
     u8 len=skip?40:90+18*g.tier;
     if(!p.calm){
         for(u8 i=0;i<9;++i){
@@ -37,7 +43,36 @@ static void buyout(void){
             if(hit&J_A)break;
         }
     }
-    screen(PRIZE);stage=AWARD;
+    screen(PRIZE);
+static const u16 fired[5][12] = {
+    { /* comet */
+        RGB(2,2,4), RGB(6,7,12), RGB(14,17,24), RGB(26,30,31),
+        RGB(2,2,4), RGB(17,4,7), RGB(31,9,6), RGB(31,25,9),
+        RGB(2,2,4), RGB(19,7,4), RGB(31,15,2), RGB(31,29,17),
+    },
+    { /* mini */
+        RGB(2,2,4), RGB(16,8,5), RGB(30,22,7), RGB(31,30,21),
+        RGB(2,2,4), RGB(1,8,12), RGB(2,22,19), RGB(22,31,27),
+        RGB(2,2,4), RGB(2,11,13), RGB(8,26,23), RGB(27,31,29),
+    },
+    { /* minor */
+        RGB(2,2,4), RGB(16,8,5), RGB(30,22,7), RGB(31,30,21),
+        RGB(2,2,4), RGB(11,5,13), RGB(24,13,29), RGB(31,28,29),
+        RGB(2,2,4), RGB(15,8,17), RGB(28,16,28), RGB(31,29,24),
+    },
+    { /* major */
+        RGB(2,2,4), RGB(16,8,5), RGB(30,22,7), RGB(31,30,21),
+        RGB(2,2,4), RGB(16,3,8), RGB(31,6,10), RGB(31,23,16),
+        RGB(2,2,4), RGB(20,5,7), RGB(31,9,5), RGB(31,29,19),
+    },
+    { /* grand */
+        RGB(2,2,4), RGB(16,8,5), RGB(30,22,7), RGB(31,30,21),
+        RGB(2,2,4), RGB(18,4,5), RGB(31,13,3), RGB(31,26,10),
+        RGB(2,2,4), RGB(21,8,3), RGB(31,19,2), RGB(31,30,21),
+    },
+};
+    memcpy(pending,fired[g.tier],16);
+    memcpy(pending+16,fired[g.tier]+8,8);
     center(12,tierTitle[g.tier],color);
     if(g.tier){
         stamp(3,16,"POT",5);num(7,16,g.prize,4,0);
@@ -45,6 +80,7 @@ static void buyout(void){
     }else center(16,"TOTAL CREDITS",5);
     audio_music(SONG_JACKPOT);audio_fx(g.tier?FX_JACKPOT:FX_BIG,g.tier);
     reveal();
+    stage=AWARD;
     u32 value=0;
     for(step=0;step<len;++step){
         if(!(step&3)){
@@ -58,7 +94,7 @@ static void buyout(void){
         shower(step,12+5*g.tier);
         if(!p.calm && gold && step<20)move_bkg((step&2)?1:0,0);
         else move_bkg(0,0);
-        if(!p.dim && !(step&15)){
+        if(gold && !p.dim && !(step&15)){
             set_bkg_palette_entry(1,3,step&16?RGB(31,28,17):RGB(31,24,9));
         }
         finish();if(hit&(J_A|J_B|J_START))break;
@@ -74,6 +110,7 @@ void announce(void) BANKED {
     if(p.cash==LIMIT){
         ledger(g.win);ticker("BANK AT LIMIT");
         for(step=0;step<35;++step){finish();if(hit&J_A)break;}
+        audio_music(route?SONG_QUEST:SONG_GAME);
         return;
     }
     if(g.tier||g.win>=g.stake*15u){
@@ -114,7 +151,8 @@ void progress(void) BANKED {
         if(p.miles>=10+3*p.station){
             ++p.station;p.turns=0;
             if(p.station==3){
-                ++p.routes;p.inTrip=0;p.finished=2;
+                if(p.routes!=0xffffffffUL)++p.routes;
+            p.inTrip=0;p.finished=2;
                 p.badges|=64;
             }else p.finished=1;
         }else if(!p.turns){
