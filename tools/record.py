@@ -1,6 +1,7 @@
 """Capture native gameplay, including audio, with PyBoy and FFmpeg.
 
 Only button input is sent. A fresh in-memory cartridge protects existing saves.
+The default button sequence is a selected demonstration of both branches.
 Use --buttons 90:a 150:a 320:start for an alternate route. Event and screenshot
 times are relative to the end of the boot allowance, in video frames.
 """
@@ -13,6 +14,11 @@ from fractions import Fraction
 import numpy as np
 from pyboy import PyBoy
 
+# Recorded with PyBoy 2.7 on ROM sha256 fa8b813b106eef173a4a8a0bab0ebf0412d74a1f73c87e5cd6c054f99b2298bb
+SHOWCASE = '''
+    164:a 224:a 329:a 433:a 537:a 679:right 745:a
+    1492:left 1532:a 1761:a 1866:a 1971:a 2076:a 2284:a
+'''.split()
 RATE = Fraction(4194304, 70224)
 FFMPEG = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
 
@@ -67,8 +73,8 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--rom',type=Path,default=Path('dist/cinder-comet.gbc'))
     parser.add_argument('--output',type=Path,default=Path('build/cinder-comet.mp4'))
-    parser.add_argument('--boot',type=int,default=150)
-    parser.add_argument('--frames',type=int,default=900)
-    parser.add_argument('--buttons',nargs='*',default=['125:a','190:a','375:a','565:a','730:a'])
+    parser.add_argument('--boot',type=int,default=78)
+    parser.add_argument('--frames',type=int,default=3258)
+    parser.add_argument('--buttons',nargs='*',default=SHOWCASE)
     parser.add_argument('--grab',type=int,nargs='*',default=[])
     capture(parser.parse_args())

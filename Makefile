@@ -36,3 +36,15 @@ seed ?= 0xdba10702UL
 replay: build/art.h
 	$(LCC) $(FLAGS) -DFIXED_SEED=$(seed) -o build/replay.gbc src/*.c build/art*.c
 .PHONY: math rom-test replay
+check: math bench audio rom-test
+	"$(PYTHON)" tests/cartridge.py
+	"$(PYTHON)" tests/audio_release.py
+	"$(PYTHON)" tests/save_test.py
+	"$(PYTHON)" tests/pilot.py
+	"$(PYTHON)" tests/tempo.py
+	"$(PYTHON)" tests/visual_audit.py
+reference:
+	mkdir -p build
+	$(CC) -std=c11 -O3 tests/cascade_ref.c -lm -o build/cascade_ref
+	./build/cascade_ref
+.PHONY: check reference
