@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Research and competing concepts
-- [ ] Benchmark native CGB video
+- [x] Benchmark native CGB video
 - [ ] Reels and accounting
 - [ ] Simulation, save journal
 - [ ] Dragon, junction and freight

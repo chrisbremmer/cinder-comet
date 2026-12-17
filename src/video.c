@@ -1,0 +1,96 @@
+#include "video.h"
+u8 frame,keys,hit,late;
+static void dma(u8 high,u8 low){
+    HDMA1_REG=high;
+    HDMA2_REG=low;
+    HDMA3_REG=0x18;
+    HDMA4_REG=0;
+    HDMA5_REG=35;
+}
+static void present(void){
+    dma(0xd0,0);
+    VBK_REG=1;
+    dma(0xd2,0x40);
+    VBK_REG=0;
+}
+void finish(void){
+    vsync();
+    present();
+    late=LY_REG;
+    ++frame;
+    u8 prev=keys;
+    keys=joypad();
+    hit=keys&~prev;
+    audio_tick();
+}
+void plane(void){
+    DISPLAY_OFF;
+    for(u8 i=0;i<40;i++)hide_sprite(i);
+    move_bkg(0,0);
+    memset(map,T(' '),576);
+    memset(attr,0,576);
+}
+void hardware(void){
+    u8 old=CURRENT_BANK;
+    SWITCH_ROM(4);
+    set_bkg_palette(0,8,colors);
+    set_sprite_palette(0,8,colors);
+    VBK_REG=1;
+    set_bkg_data(0,128,icons);
+    set_bkg_data(128,88,icons+2048);
+    VBK_REG=0;
+    set_bkg_data(192,64,typeface);
+    set_sprite_data(0,sizeof(flecks)/16,flecks);
+    SWITCH_ROM(old);
+}
+void reveal(void){
+    present();
+    SHOW_BKG;
+    SHOW_SPRITES;
+    DISPLAY_ON;
+}
+void stamp(u8 x,u8 y,const char *s,u8 c){
+    u16 k=POS(x,y);
+    while(*s && x++<20){
+        map[k]=T(*s++);
+        attr[k++]=c;
+    }
+}
+void num(u8 x,u8 y,u32 n,u8 len,u8 color){
+    u16 k=POS(x,y)+len;
+    do {
+        --k;
+        map[k]=T('0')+n%10;
+        attr[k]=color;
+        n/=10;
+    } while(--len && n);
+    while(len){map[--k]=T(' '); attr[k]=color;--len;}
+}
+void obj(u8 id,u8 x,u8 y,u8 shape,u8 color){
+    set_sprite_tile(id,shape);
+    set_sprite_prop(id,color);
+    move_sprite(id,x+8,y+16);
+}
+// strip[0] enters from above. Each tile row reads its own phase and ink.
+static const u8 part[24]={0,0,9,9,9,18,18,0,0,0,9,9,9,18,18,0,0,0,9,9,9,18,18,0};
+static const u8 start[24]={3,3,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,0,0,0};
+static const u8 slot[8]={0,27,54,81,108,135,162,189};
+void paint(u8 r,u8 *strip,u8 shift){
+    u8 *dst=map+POS(2,4)+3*r;
+    u8 row=start[shift],offset=part[shift];
+    if(row==3){++strip; row=0;}
+    for(u8 i=0;i<9;++i){
+        u8 k=slot[*strip]+offset+3*row;
+        dst[0]=k;dst[1]=k+1;dst[2]=k+2;
+        dst[576]=ink[k];dst[577]=ink[k+1];dst[578]=ink[k+2];
+        dst+=32;
+        if(++row==3){++strip; row=0;}
+    }
+}
+void board(u8 *cells){
+    for(u8 r=0;r<5;++r){
+        u8 strip[]={0,cells[0],cells[1],cells[2]};
+        paint(r,strip,0);
+        cells+=3;
+    }
+}

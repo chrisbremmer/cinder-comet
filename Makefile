@@ -1,0 +1,15 @@
+GBDK_HOME ?= $(HOME)/Library/Application Support/modretro-chromatic/toolchain/.local/gbdk
+PYTHON ?= $(HOME)/Library/Application Support/modretro-chromatic/toolchain/.local/pyboy-venv/bin/python
+LCC = "$(GBDK_HOME)/bin/lcc"
+FLAGS = -Wm-yC -Wm-yo16 -Wl-yt0x1B -Wm-ya1 -Wm-ynCINDERCOMET -Wl-m -Wl-j -Ibuild -Isrc
+ROM = dist/cinder-comet.gbc
+all: $(ROM)
+build/art.h: $(wildcard art/*.png) art/pack.py
+	mkdir -p build dist
+	"$(PYTHON)" art/pack.py
+$(ROM): build/art.h $(wildcard src/*)
+	$(LCC) $(FLAGS) -o $@ src/*.c build/art*.c
+bench: build/art.h
+	$(LCC) $(FLAGS) -o build/bench.gbc tests/bench.c src/video.c src/audio.c build/art*.c
+	"$(PYTHON)" tests/bench.py
+.PHONY: all bench
