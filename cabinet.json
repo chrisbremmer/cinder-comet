@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "cinder-comet",
+  "title": "Cinder Comet",
+  "platform": "gbc",
+  "status": "released",
+  "version": "1.1.0",
+  "genre": [
+    "Arcade"
+  ],
+  "tags": [
+    "Strategy"
+  ],
+  "description": "Board the night train for a five-reel voyage. Collect cargo, duel a rival locomotive and wake the Star Dragon. All credits are fictional.",
+  "instructions": "Pick Classic for a quick spin or move right for Voyage or Overdrive. Follow rows or diagonals from the left. Each fall raises your multiplier.",
+  "controls": [
+    "A   Confirm, spin or shorten an animation",
+    "B   Back or inspect your last spin",
+    "← →   Choose a stake or crate",
+    "↑ ↓   Guide and paytable",
+    "Start   Conductor menu",
+    "Select   Sound, speed and paint"
+  ],
+  "repository": "https://github.com/chrisbremmer/cinder-comet",
+  "supportedHardware": [
+    "Game Boy Color",
+    "ModRetro Chromatic"
+  ],
+  "screenshots": [
+    "docs/cinder-comet.png",
+    "docs/spin.gif"
+  ],
+  "documents": [
+    "README.md",
+    "TESTING.md",
+    "ROADMAP.md"
+  ],
+  "builds": [
+    {
+      "rom": "dist/cinder-comet.gbc",
+      "version": "1.1.0",
+      "channel": "stable",
+      "commit": "3cde8298343ed4629e7931b954ba1854b7c9f8a0",
+      "sha256": "533498933733c514354d2e6c8b78d376a3baf4cacf29e605be076b1aaaba2381",
+      "tests": "Release checks and ROM replay passed. See TESTING.md.",
+      "saveCompatibility": "profile-2"
+    }
+  ],
+  "changelog": "CHANGELOG.md",
+  "cover": "cabinet/cover.jpg"
+}
