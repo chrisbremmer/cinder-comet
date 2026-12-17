@@ -65,6 +65,7 @@ void cabinet_gfx(void){
     VBK_REG=0;
     upload(0x9400,special,64);
     upload(0x8800,special+1024,14);
+    upload(0x88e0,faces,50);
     SWITCH_ROM(old);
 }
 void hardware(void){
@@ -77,6 +78,7 @@ void hardware(void){
     VBK_REG=0;
     upload(0x8c00,typeface,64);
     upload(0x8000,flecks,sizeof(flecks)/16);
+    upload(0x80d0,fire,8);
     SWITCH_ROM(old);
 }
 void reveal(void){

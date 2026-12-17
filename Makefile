@@ -1,7 +1,7 @@
 GBDK_HOME ?= $(HOME)/Library/Application Support/modretro-chromatic/toolchain/.local/gbdk
 PYTHON ?= $(HOME)/Library/Application Support/modretro-chromatic/toolchain/.local/pyboy-venv/bin/python
 LCC = "$(GBDK_HOME)/bin/lcc"
-FLAGS = -Wm-yC -Wm-yo16 -Wl-yt0x1B -Wm-ya1 -Wm-ynCINDERCOMET -Wl-m -Wl-j -Ibuild -Isrc
+FLAGS = -Wm-yC -Wm-yo32 -Wl-yt0x1B -Wm-ya1 -Wm-ynCINDERCOMET -Wl-m -Wl-j -Ibuild -Isrc
 ROM = dist/cinder-comet.gbc
 all: $(ROM)
 build/art.h: $(wildcard art/*.png) art/pack.py
@@ -36,7 +36,14 @@ seed ?= 0xdba10702UL
 replay: build/art.h
 	$(LCC) $(FLAGS) -DFIXED_SEED=$(seed) -o build/replay.gbc src/*.c build/art*.c
 .PHONY: math rom-test replay
-check: math bench audio rom-test
+build/drive_sim: src/engine.c src/drive.c src/drive.h tools/drive_sim.c
+	mkdir -p build
+	$(CC) -std=c11 -O3 -Isrc src/engine.c src/drive.c tools/drive_sim.c -lm -o $@
+drive: build/drive_sim
+	$(CC) -std=c11 -O3 -Isrc src/engine.c src/drive.c tests/drive_test.c -o build/drive_test
+	./build/drive_test
+.PHONY: drive
+check: math drive bench audio rom-test
 	"$(PYTHON)" tests/cartridge.py
 	"$(PYTHON)" tests/audio_release.py
 	"$(PYTHON)" tests/save_test.py

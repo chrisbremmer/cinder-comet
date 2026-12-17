@@ -50,6 +50,12 @@ Hot Rails uses a repeating 3+3+2 accent across the bass while the whistle races 
 
 The dragon yawns in a descending growl. Its fire starts low and opens into a bright burst of noise. Collected scales climb up to eight notes of E minor pentatonic. The relic cue alternates two pulse widths to make a pair of answering chimes. None of these cues consume gameplay random numbers.
 
+### Jukebox
+
+Press Start on the cabinet, then choose Jukebox. Left and Up go back one track, Right and Down advance one. A pauses or resumes the selected cue. B or Start returns to the menu. If music was off when the jukebox opened, the first record waits for A. Leaving restores the saved settings.
+
+The four pairs of bars mirror note attacks from the two pulses, wave bass and noise channel. Each voice supplies a level when it starts a note. The bars decay between attacks. Low motion freezes the display, and low flash slows the bars and disables the moving highlight. The record rim uses 16 objects, with 24 more for the meters. The busiest scanline contains eight meter tiles and two rim tiles.
+
 The jukebox can request any of the ten IDs in `audio.h`. `audio_title(song, dest)` copies up to 15 characters and a terminator into WRAM. This keeps pointers into the audio bank out of the menu code. Calling `audio_music` with the current ID leaves playback uninterrupted.
 
 ### Recordings
@@ -67,10 +73,10 @@ Build a separate color cartridge with the same audio source and a small command 
 
 ```sh
 mkdir -p build
-lcc -Wm-yC -Wm-yo16 -Wl-yt0x1B -Wm-ya1 -Isrc -o build/audio_probe.gbc src/audio.c tests/audio_probe.c
+lcc -Wm-yC -Wm-yo32 -Wl-yt0x1B -Wm-ya1 -Isrc -o build/audio_probe.gbc src/audio.c tests/audio_probe.c
 python3 tests/test_audio.py build/audio_probe.gbc
 ```
 
 The probe exercises both passes of each cue and the loop point. It checks both outputs for signal, compares openings, verifies the title buffers, checks isolated effects for release into silence, measures the five stop pitches from emulator PCM and exercises muting and overlapping calls. It also verifies the four fanfares increase in duration and that counting ticks leave the Supernova tail audible. The mailbox belongs exclusively to this diagnostic cartridge.
 
-In an isolated double-speed PyBoy run of version 1.1, the largest observed divider delta including command dispatch was 19 increments. At 256 CPU clocks per increment this corresponds to roughly 3.5% of a frame, with quantization of one divider increment. The probe uses an eight-bit counter and assumes less than 65,536 CPU clocks per call. This is a sampled measurement with no rendering load. Emulator signal tests cannot judge speaker tone or listening fatigue. Check the small speaker and headphones independently on a physical device.
+In an isolated double-speed PyBoy run of version 1.1, the largest observed divider delta including command dispatch was 24 increments. At 256 CPU clocks per increment this corresponds to roughly 4.4% of a frame, with quantization of one divider increment. The probe uses an eight-bit counter and assumes less than 65,536 CPU clocks per call. This is a sampled measurement with no rendering load. Emulator signal tests cannot judge speaker tone or listening fatigue. Check the small speaker and headphones independently on a physical device.

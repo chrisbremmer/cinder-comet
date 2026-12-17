@@ -403,8 +403,10 @@ static const Hit *current;
 static uint8_t music, sound, tune, bar, pos, ticks, gate, repeat;
 static uint8_t buzz, vibrato, air, fx_wait, transpose, effect;
 static uint16_t lead;
+uint8_t audio_levels[4];
 
 static void noise(uint8_t grit, uint8_t attack) {
+    audio_levels[3] = attack >> 4;
     NR42_REG = attack;
     NR43_REG = grit;
     NR44_REG = 0x80;
@@ -412,6 +414,7 @@ static void noise(uint8_t grit, uint8_t attack) {
 
 static void strike(uint8_t note, uint8_t duty, uint8_t volume) {
     uint16_t period = pitch[note];
+    audio_levels[0] = volume >> 4;
     NR11_REG = duty;
     NR12_REG = volume;
     NR13_REG = period;
@@ -535,6 +538,7 @@ static void play_step(void) {
     note = b->melody[pos];
     if(note) {
         lead = pitch[note & 127u];
+        audio_levels[1] = (note & 128u) ? 3 : s->envelope >> 4;
         NR21_REG = (tune == SONG_DUEL && (bar & 1u)) ? 0x80 : s->duty;
         NR22_REG = (note & 128u) ? 0x32 : s->envelope;
         NR23_REG = lead;
@@ -544,6 +548,7 @@ static void play_step(void) {
     note = g->bass[pos];
     if(note) {
         period = pitch[h[note]];
+        audio_levels[2] = 7;
         NR32_REG = 0x40;
         NR33_REG = period;
         NR34_REG = 0x80 | (period >> 8);

@@ -8,7 +8,7 @@ void meters(void) BANKED {
 }
 void ledger(u32 win) BANKED {
     centered(1,15,p.cash,7,0);
-    num(9,15,p.stake,2,0);
+    num(9,15,p.drive.active?p.drive.stake:p.stake,2,0);
     centered(12,15,win,7,2);
 }
 void cabinet(void) BANKED {
@@ -25,13 +25,11 @@ void cabinet(void) BANKED {
 }
 
 static const char *const names[]={"COAL","FIRE","LAMP","MOON","CROWN","TRAIN"};
-static const char *const stops[]={"EMBER PASS","NIGHT MARKET","SOLAR SUMMIT"};
-static const char *const charmLabel[]={"SKY SAIL","MAGNET","FIREBOX"};
 static const char *const marks[]={"DRAGON BREATH","SKY RIDE","NIGHT FREIGHT","JACKPOT","ALL SIX SYMBOLS","100 SPINS","SUMMIT","X50 WIN"};
-static const char *const opts[]={"MUSIC","EFFECTS","QUICK SPIN","LOW MOTION","LOW FLASH","CABINET"};
-static const char *const nav[]={"BACK TO REELS","HOW TO PLAY","LOG BOOK","SETTINGS","TITLE"};
+static const char *const opts[]={"MUSIC","EFFECTS","SPEED","LOW MOTION","LOW FLASH","CABINET"};
+static const char *const nav[]={"BACK TO REELS","HOW TO PLAY","LOG BOOK","SETTINGS","JUKEBOX","RELIC CASE","TITLE"};
 static const char *const jpname[]={"MINI","MINOR","MAJOR","GRAND"};
-static const char *const skinname[]={"DAWN","FROST","ROSE"};
+static const char *const skinname[]={"DAWN","FROST","ROSE","NIGHT","JADE"};
 static void panel(const char *title){
     screen(CAB);
     for(u8 j=4;j<18;++j)stripline(j);
@@ -109,23 +107,53 @@ static void guide(u8 page){
                 num(15,8+j*2,caps[j]*p.stake,4,5);
             }
             center(16,"TOP TIER ONLY",0);
+        }else if(page==6){
+            center(6,"OVERDRIVE",2);
+            center(7,"PAID WILDS GIVE",5);
+            center(8,"1 SCALE EACH",5);
+            center(9,"EXCEPT ON 3+ TIX",5);
+            center(10,"40 STARTS 5 FREE",0);
+            center(11,"WILD REEL 5 TO 1",2);
+            center(12,"+1X PER FALL TO X8",5);
+            center(13,"7 FALLS WIN 100X",6);
+            center(15,"BET IS MEAN SCALE",0);
+            center(16,"COST ROUNDED DOWN",0);
+        }else if(page==7){
+            center(6,"VOYAGE",2);
+            center(7,"CHOOSE A CHARM",0);
+            center(8,"PICK 3 BRANCHES",0);
+            center(9,"12 SPINS PER STOP",5);
+            center(10,"EACH WILD OR TICKET",5);
+            center(11,"ON LANDING +1 MILE",5);
+            center(12,"EACH FALL +1 MILE",5);
+            center(13,"STACK ROUTE RELICS",0);
+            center(15,"CLEAR BOTH BRANCHES",2);
+            center(16,"TO FORGE A RELIC",2);
         }else{
             center(6,"LEFT RIGHT BET",0);
             center(7,"A SPIN OR SKIP",0);
             center(8,"START MENU",0);
             center(9,"SELECT OPTIONS",0);
+            center(10,"B LAST SPIN",0);
             center(11,"WIN SHOWS GROSS",2);
             center(12,"PLAY CREDITS ONLY",5);
             center(13,"FREE 1000 IF LOW",5);
             center(14,"BANK MAX 9999999",5);
             center(16,"NO CASH OR PRIZES",6);
         }
-        ticker("<    /7    B BACK >");
+        ticker("<    /9    B BACK >");
         num(4,17,page+1,1,0);
         do finish();while(!hit);
         if(hit&(J_B|J_START))return;
-        page=(hit&J_A)?(page+1)%7:cycle(page,7);
+        page=(hit&J_A)?(page+1)%9:cycle(page,9);
     }
+}
+static u8 openSkin(u8 id){
+    if(!id)return 1;
+    if(id==1)return p.spins>=25 || p.routes;
+    if(id==2)return p.routes>0;
+    if(id==3)return p.launches>0;
+    return (p.unlocked&0xe00)!=0;
 }
 static void options(void){
     stage=OPTIONS;
@@ -137,19 +165,23 @@ static void options(void){
         for(u8 i=0;i<6;++i){
             u8 y=i+7;
             stamp(3,y,opts[i],i==c?0:5);
-            stamp(14,y,i==5?skinname[p.skin]:*values[i]?"ON":"OFF",2);
+            stamp(14,y,i==5?skinname[p.skin]:i==2?(p.quick==2?"TURBO":p.quick?"QUICK":"FULL"):*values[i]?"ON":"OFF",2);
         }
         stamp(1,c+7,">",0);
         if(c==5){
-            center(14,p.spins>=25||p.routes?"FROST OPEN":"FROST AT 25 SPINS",2);
-            center(15,p.routes?"ROSE OPEN":"ROSE AT SUMMIT",6);
+            center(13,openSkin(1)?"FROST OPEN":"FROST AT 25 SPINS",5);
+            center(14,openSkin(2)?"ROSE OPEN":"ROSE AT SUMMIT",6);
+            center(15,openSkin(3)?"NIGHT OPEN":"NIGHT ON OVERDRIVE",3);
+            center(16,openSkin(4)?"JADE OPEN":"JADE ON FORGING",2);
         }
         ticker("A CHANGE    B BACK");
         do finish();while(!hit);
         if(hit&(J_B|J_START|J_SELECT)){save();return;}
         if(hit&(J_A|J_LEFT|J_RIGHT)){
             if(c==5){
-                p.skin=(p.skin+1)%(p.routes?3:p.spins>=25?2:1);
+                do p.skin=(p.skin+((hit&J_LEFT)?4:1))%5;while(!openSkin(p.skin));
+            }else if(c==2){
+                p.quick=(p.quick+((hit&J_LEFT)?2:1))%3;
             }else *values[c]^=1;
             audio_mix(p.music,p.sfx);
             audio_fx(FX_ACCEPT,0);
@@ -181,6 +213,25 @@ static void stats(void){
                 stamp(3,i+6,marks[i],yes?2:5);
             }
             stamp(4,15,"BADGES",0);num(13,15,earned,1,0);stamp(14,15,"/8",0);
+        }else if(page==3){
+            center(6,"CASCADE RECORDS",2);
+            stamp(1,8,"TOTAL",0);num(9,8,p.cascades,10,5);
+            stamp(1,9,"BEST PER SPIN",0);num(16,9,p.longest,3,5);
+            center(11,"OVERDRIVE",2);
+            stamp(1,12,"RIDES",0);num(9,12,p.launches,10,5);
+            stamp(1,13,"NOVA",0);num(9,13,p.stars,10,5);
+            stamp(1,14,"SCALES",0);num(14,14,p.drive.scales,2,5);stamp(16,14,"/40",5);
+            center(16,"SINCE V1.1",5);
+        }else if(page==4){
+            center(6,"LAST JACKPOTS",2);
+            if(!p.recent[0].tier)center(10,"NO ENTRIES YET",5);
+            for(u8 i=0;i<4 && p.recent[i].tier;++i){
+                Trophy *q=p.recent+i;
+                u8 y=7+2*i;
+                stamp(2,y,q->tier==5?"NOVA":jpname[q->tier-1],0);num(12,y,q->prize,6,2);
+                stamp(2,y+1,"SPIN",5);num(8,y+1,q->spin,10,5);
+            }
+            center(16,"POT ONLY  V1.1+",5);
         }else{
             center(6,"SOUVENIR CASE",2);
             for(u8 i=0;i<6;++i){
@@ -196,30 +247,33 @@ static void stats(void){
         ticker("<  PAGE    B BACK >");
         do finish();while(!hit);
         if(hit&(J_B|J_START))return;
-        page=hit&J_LEFT?(page? page-1:2):(page+1)%3;
+        page=hit&J_LEFT?(page? page-1:4):(page+1)%5;
     }
 }
 void menu(void) BANKED {
     u8 c=0;
-    if(hit&J_SELECT)options();
+    if(hit&J_B)receipt();
+    else if(hit&J_SELECT)options();
     else if(hit&J_DOWN)guide(0);
-    else if(hit&J_UP)guide(3);
+    else if(hit&J_UP)guide(hot?6:route?7:3);
     else{
         while(1){
             stage=MENU;
             panel("CONDUCTOR");reveal();
             while(1){
-                for(u8 j=0;j<5;++j){
-                    stamp(2,6+j*2,c==j?">":" ",0);
-                    stamp(4,6+j*2,nav[j],c==j?0:5);
+                for(u8 j=0;j<7;++j){
+                    stamp(2,7+j,c==j?">":" ",0);
+                    stamp(4,7+j,nav[j],c==j?0:5);
                 }
                 ticker("A CHOOSE    B BACK");
-                finish();c=cycle(c,5);
+                finish();c=cycle(c,7);
                 if(hit&(J_B|J_START)){c=0;break;}
                 if(hit&J_A)break;
             }
             if(!c)break;
-            if(c==4){stage=LOBBY;return;}
+            if(c==6){stage=LOBBY;return;}
+            if(c==4)musicbox();
+            if(c==5)museum();
             if(c==1)guide(0);
             if(c==2)stats();
             if(c==3)options();
@@ -231,11 +285,12 @@ void logos(void) BANKED {
     stage=LOBBY;
     screen(TITLE);
     audio_music(SONG_TITLE);
-    route=0;
+    u8 c=0;
     reveal();
     while(1){
-        stamp(5,15,route?"  CLASSIC ":"* CLASSIC ",route?2:0);
-        stamp(5,16,p.inTrip?(route?"* RESUME  ":"  RESUME  "):(route?"* VOYAGE  ":"  VOYAGE  "),route?0:2);
+        stamp(1,15,c==0?"*CLASSIC":" CLASSIC",c==0?0:5);
+        stamp(11,15,p.inTrip?(c==1?"*RESUME":" RESUME"):(c==1?"*VOYAGE":" VOYAGE"),c==1?0:5);
+        stamp(5,16,c==2?"*OVERDRIVE":" OVERDRIVE",c==2?0:2);
         if(!p.calm){
             for(u8 i=0;i<7;++i){
                 u8 t=(frame+33*i)&127;
@@ -243,50 +298,12 @@ void logos(void) BANKED {
             }
         }
         finish();
-        route=cycle(route,2);
+        c=cycle(c,3);
         if(hit&(J_A|J_START)){audio_fx(FX_ACCEPT,1);break;}
     }
+    route=c==1;hot=c==2;p.mode=c;
     if(!loaded){
         g.rng^=((u32)DIV_REG<<18)^sys_time;
         loaded=1;
     }
-}
-void voyage(void) BANKED {
-    screen(CROSS);audio_music(SONG_QUEST);
-    reveal();stage=TRIP;
-    if(!p.inTrip){
-        p.station=p.turns=p.charm=p.miles=0;
-        p.inTrip=1;
-    }
-    u8 c=0;
-    while(1){
-        for(u8 i=10;i<18;++i)stripline(i);
-        center(10,stops[p.station],0);
-        center(11,"12 SPINS PER STOP",0);
-        center(12,"TICKET OR WILD +1",2);
-        center(13,"EACH FALL +1 MILE",2);
-        center(14,"<             >",0);
-        center(14,charmLabel[c],0);
-        center(15,c==0?"2 MORE FREE SPINS":c==1?"4 FREIGHT TRIES":"+1X ON FALLS",6);
-        stamp(2,17,"GOAL",0);num(7,17,10+p.station*3,2,0);
-        stamp(11,17,"A RIDE",2);
-        finish();
-        c=cycle(c,3);
-        if(hit&J_A)break;
-    }
-    p.charm=c+1;p.turns=12;
-    p.miles=0;save();
-}
-void result(void) BANKED {
-    screen(CROSS);reveal();stage=RESULT;
-    center(11,p.finished==1?"STATION REACHED":p.finished==2?"SUMMIT REACHED":"OUT OF STEAM",0);
-    stripline(14);
-    stamp(3,14,"MILES",2);num(9,14,p.miles,2,0);
-    stamp(11,14,"/",5);num(12,14,10+3*(p.finished==3?p.station:p.station-1),2,5);
-    center(13,p.finished==1?"NEXT STOP":p.finished==2?"ROSE PAINT OPEN":"TRY A NEW ROUTE",2);
-    center(16,"A CONTINUE",5);
-    audio_fx(p.finished==3?FX_BACK:FX_UNLOCK,0);
-    waitkey();
-    if(p.finished==1){p.finished=0;voyage();}
-    else {p.finished=0;route=0;stage=LOBBY;save();}
 }

@@ -23,7 +23,7 @@ static void shower(u8 t,u8 n){
         u8 x=drift+(life>>2);
         if(x>=154)x-=154;
         u8 y=(i&1?life+life:life)&127;
-        if(y>87 && scene==PRIZE)y=145;
+        if(y>72 && (scene==PRIZE || scene==NOVA))y=145;
         obj(i,x,y,(life&4)?2:1,coin?0:4);
         drift+=37;
         if(drift>=154)drift-=154;
@@ -33,9 +33,21 @@ static void shower(u8 t,u8 n){
 
 }
 static void portrait(void){
-    u8 gold=g.tier==4;
+    u8 secret=g.bonus==ENG_DRIVE && p.drive.jackpot;
+    u8 rank=g.win>=g.stake*100u?3:g.win>=g.stake*50u?2:g.win>=g.stake*25u?1:0;
+    u8 gold=g.tier==4 || rank>=2;
+    u8 size=g.tier>rank?g.tier:rank;
     u8 color=g.tier==1?2:(g.tier==2||g.tier==3)?1:0;
-    u8 len=skip?40:90+18*g.tier;
+    u8 len=skip?40:90+18*size;
+    if(!p.calm){
+        pose(g.tier==2?4:g.tier==3?0:5,gold?9:7);
+        for(u8 j=0;j<10+g.tier*3;++j){
+            obj(0,58,12+((j+1)&3),17+(j&3),g.tier);
+            if(g.tier>1 || gold)obj(1,86,12+(j&3),17+(j&3),g.tier);
+            finish();if(hit&(J_A|J_B)){clearfx();cabinet();audio_music(route?SONG_QUEST:SONG_GAME);return;}
+        }
+        clearfx();
+    }
     if(!p.calm){
         for(u8 i=0;i<9;++i){
             stripline(i);stripline(17-i);
@@ -43,7 +55,7 @@ static void portrait(void){
             if(hit&J_A)break;
         }
     }
-    screen(PRIZE);
+    screen(secret?NOVA:PRIZE);
 static const u16 fired[5][12] = {
     { /* comet */
         RGB(2,2,4), RGB(6,7,12), RGB(14,17,24), RGB(26,30,31),
@@ -71,14 +83,19 @@ static const u16 fired[5][12] = {
         RGB(2,2,4), RGB(21,8,3), RGB(31,19,2), RGB(31,30,21),
     },
 };
-    memcpy(pending,fired[g.tier],16);
-    memcpy(pending+16,fired[g.tier]+8,8);
-    center(12,tierTitle[g.tier],color);
-    if(g.tier){
+    if(!secret){
+        memcpy(pending,fired[g.tier],16);
+        memcpy(pending+16,fired[g.tier]+8,8);
+    }
+    if(g.win>=g.stake*10u)banner(rank);
+    center(12,secret?"NOVA JACKPOT":tierTitle[g.tier],color);
+    if(g.prize){
         stamp(3,16,"POT",0);num(7,16,g.prize,4,0);
         stamp(12,16,"INCL",0);
     }else center(16,"TOTAL CREDITS",0);
-    audio_music(SONG_JACKPOT);audio_fx(g.tier?FX_JACKPOT:FX_BIG,g.tier);
+    static const u8 anthem[]={FX_BIG,FX_MEGA,FX_INFERNO,FX_SUPERNOVA};
+    audio_music(secret?SONG_STAR:SONG_JACKPOT);
+    audio_fx(g.tier && rank==0?FX_JACKPOT:anthem[rank],g.tier);
     reveal();
     stage=AWARD;
     u32 value=0;
@@ -91,10 +108,10 @@ static const u16 fired[5][12] = {
             if(step>24 && left>7)audio_fx(FX_COUNT,step>>2);
             if(left==7)audio_fx(FX_VOICE,1);
         }
-        shower(step,12+5*g.tier);
+        shower(step,12+5*size);
         if(!p.calm && gold && step<20)move_bkg((step&2)?1:0,0);
         else move_bkg(0,0);
-        if(gold && !p.dim && !(step&15)){
+        if(gold && !secret && !p.dim && !(step&15)){
             set_bkg_palette_entry(1,3,step&16?RGB(31,28,17):RGB(31,24,9));
         }
         finish();if(hit&(J_A|J_B|J_START))break;
@@ -113,7 +130,8 @@ void announce(void) BANKED {
         audio_music(route?SONG_QUEST:SONG_GAME);
         return;
     }
-    if(g.tier||g.win>=g.stake*15u){
+    if(g.win>=g.stake*6u)grin=68;
+    if(g.prize||g.win>=g.stake*10u){
         portrait();return;
     }
     if(g.win>g.stake){
@@ -134,7 +152,7 @@ void announce(void) BANKED {
         }
         clearfx();
     }else if(g.win){
-        ticker("STAKE BACK");
+        ticker(g.win==g.stake?"STAKE BACK":"NET LOSS");
         for(step=0;step<(skip?6:25);++step){finish();if(hit&J_A)break;}
     }
     ledger(g.win);
@@ -142,24 +160,12 @@ void announce(void) BANKED {
 }
 void progress(void) BANKED {
     u16 before=p.badges;
-    if(g.used)p.badges|=2;
+    if(g.bonus==ENG_FREE)p.badges|=2;
     if(g.bonus==ENG_FREIGHT)p.badges|=4;
     if(g.tier)p.badges|=8;
     if((p.collection&63)==63)p.badges|=16;
     if(p.spins>=100)p.badges|=32;
     if(g.win>=g.stake*50u)p.badges|=128;
-    if(route){
-        if(p.turns)--p.turns;
-        if(p.miles>=10+3*p.station){
-            ++p.station;p.turns=0;
-            if(p.station==3){
-                if(p.routes!=0xffffffffUL)++p.routes;
-            p.inTrip=0;p.finished=2;
-                p.badges|=64;
-            }else p.finished=1;
-        }else if(!p.turns){
-            p.inTrip=0;p.finished=3;
-        }
-    }
+    if(route)progressTrip();
     notice=before!=p.badges;
 }

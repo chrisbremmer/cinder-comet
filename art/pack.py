@@ -40,7 +40,7 @@ for s in range(8):
 emit(4,'icons',gfx)
 # Kept in fixed ROM for quick access from the reel compositor
 emit(0,'ink',attrs)
-for bank,name in enumerate(['cabinet','title','jackpot','junction'],5):
+for bank,name in [(5,'cabinet'),(6,'ignition'),(7,'jackpot'),(11,'junction'),(16,'overdrive'),(17,'atlas'),(18,'rival'),(19,'nova')]:
     path=Path('art',name+'.png')
     if not path.exists():continue
     p=Image.open(path)
@@ -53,9 +53,8 @@ for bank,name in enumerate(['cabinet','title','jackpot','junction'],5):
             ids.append(idx%192);flags.append(c+(8 if idx>=192 else 0))
         ids.extend([0]*12);flags.extend([0]*12)
     n=len(tiles)
-    assert n<=(192 if name=='cabinet' else 384),n
+    assert n<=(64 if name in ('cabinet','overdrive') else 348 if name in ('jackpot','nova') else 384),n
     print(name,n)
-    if name=='junction':bank=11
     emit(bank,name+'_pal',palette(p),16)
     emit(bank,name+'_pic',list(b''.join(tiles)))
     emit(bank,name+'_map',ids+flags)
@@ -128,3 +127,12 @@ for name,width in [('cargo',3),('dragon',3),('blink',5)]:
                 sheet.extend(t);dyes.append(c)
 emit(4,'special',sheet)
 emit(0,'tint',dyes)
+for name,bank in [('faces',4),('fire',4),('ranks',20),('relics',20)]:
+    p=Image.open('art/'+name+'.png')
+    pixels=[]; shades=[]
+    for y in range(0,p.height,8):
+        for x in range(0,p.width,8):
+            t,c=block(p,x,y)
+            pixels.extend(t);shades.append(c)
+    emit(bank,name,pixels)
+    if name!='fire':emit(0,name+'_ink',shades)

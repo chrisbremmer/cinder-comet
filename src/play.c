@@ -2,7 +2,8 @@
 #include "game.h"
 static u8 prior[15],spool[5][4],motion[5],stop[5];
 static u16 gone;
-static u8 live,accelerate;
+static u8 live;
+u8 accelerate;
 static u8 rnd;
 static u8 glitter(void){
     rnd=rnd*13+17;
@@ -13,11 +14,13 @@ static void frameplay(void){
     eyes();
     if(hit&J_A)accelerate=1;
     if(hit&J_B){skip=1;accelerate=1;}
-    if(!p.skin && !p.dim && !(frame&7))set_bkg_palette_entry(7,2,frame&8?RGB(29,14,6):RGB(21,8,6));
+    if(!p.drive.active && !p.skin && !p.dim && !(frame&7))set_bkg_palette_entry(7,2,frame&8?RGB(29,14,6):RGB(21,8,6));
 }
 static void intro(void){
     stripline(17);
-    if(g.bonus==ENG_FREE){
+    if(g.bonus==ENG_DRIVE){
+        stamp(1,17,"NOVA",2);num(6,17,g.used,1,2);stamp(7,17,"/5",5);
+    }else if(g.bonus==ENG_FREE){
         stamp(1,17,"SKY",2);
         num(5,17,g.used,2,2);
         stamp(7,17,"/",5);num(8,17,g.used+g.left,2,5);
@@ -84,6 +87,20 @@ static void roll(void){
             frameplay();
         }
     }
+    if(hot && !g.bonus && p.drive.earned){
+        stripline(17);stamp(1,17,"SCALES +",2);num(9,17,p.drive.earned,2,2);
+        num(13,17,p.drive.scales>40?40:p.drive.scales,2,0);stamp(15,17,"/40",5);
+        audio_fx(FX_SCALE,p.drive.scales/6);
+        for(u8 i=0;i<18 && !accelerate && !skip;++i){
+            if(!p.calm){
+                u8 n=0;
+                for(u8 k=0;k<15;++k)if(g.board[k]==6)
+                    obj(n++,24+24*(k/3),40+24*(k%3)-2*i,17+(i>>2)%4,2);
+            }
+            frameplay();
+        }
+        clearfx();
+    }
     if(g.count>=3){
         audio_fx(FX_SCATTER,2);
         ticker(g.bonus?"SKY TICKETS":"JUNCTION OPEN");
@@ -97,6 +114,7 @@ static void blink(void){
     stage=MARK;
     ledger(g.win);
     if(g.win>g.stake && p.cash+g.win<LIMIT)audio_fx(g.fall?FX_MULT:FX_WIN,g.fall);
+    if(!skip && !accelerate && !p.calm)trace();
     u8 n=0;
     u16 mask=g.marks;
     for(u8 i=0;i<15;++i,mask>>=1){
@@ -116,8 +134,8 @@ static void blink(void){
             obj(n++,x+16,y+16,8,0);
         }
     }
-    for(step=0;step<(skip?6:29);++step){
-        if(!p.skin && !p.dim && !(step&7))set_sprite_palette_entry(0,3,step&8?RGB(31,21,3):RGB(31,31,26));
+    for(step=0;step<(skip?6:13);++step){
+        if(!p.drive.active && !p.skin && !p.dim && !(step&7))set_sprite_palette_entry(0,3,step&8?RGB(31,21,3):RGB(31,31,26));
         frameplay();
         if(accelerate && step>=3)break;
     }
@@ -199,7 +217,7 @@ static void choice(void){
         if(hit&(J_LEFT|J_RIGHT)){c^=1;audio_fx(FX_MENU,c);}
         if(hit&J_A)break;
     }
-    engine_next(&g,c);save();
+    if(hot)drive_next(&g,&p.drive,c);else engine_next(&g,c);save();
     audio_music(c?SONG_HOLD:SONG_FREE);
     screen(CAB);
     board(prior);
@@ -259,12 +277,13 @@ static void pick(void){
         if(hit&J_A)break;
     }
     clearfx();
-    engine_next(&g,c);
+    if(hot)drive_next(&g,&p.drive,c);else engine_next(&g,c);
 }
 static void settle(void){
     p.cash+=g.win;if(p.cash>LIMIT)p.cash=LIMIT;
     if(g.win>p.best)p.best=g.win;
     if(g.tier && p.jacks[g.tier-1]!=0xffffffffUL)++p.jacks[g.tier-1];
+    tally();
     progress();
     save();
     if(g.bonus==ENG_FREIGHT){
@@ -284,6 +303,7 @@ static void settle(void){
         if(g.tier)stamp(11,17,"+ POT",2);
         for(step=0;step<(skip?18:64);++step){finish();if(hit&J_A)break;}
     }
+    if(g.bonus==ENG_DRIVE && !p.drive.jackpot && g.win<10u*g.stake)cabinet();
     board(g.board);
     announce();
 }
@@ -292,7 +312,9 @@ void startspin(void) BANKED {
     p.cash-=p.stake;
     if(p.spins!=0xffffffffUL)++p.spins;
     memcpy(prior,g.board,15);
-    engine_spin(&g,p.stake,route?p.charm:0);
+    memset(&p.slip,0,sizeof p.slip);
+    if(hot)drive_spin(&g,&p.drive,p.stake);
+    else engine_spin(&g,p.stake,route?p.charm:0);
     save();meters();ledger(0);
     live=1;
 }
@@ -301,17 +323,16 @@ void play(void) BANKED {
     if(!live){memcpy(prior,g.board,15);gone=0;}
     live=0;
     while(g.phase!=ENG_DONE){
-        accelerate=0;
+        accelerate=p.quick==2;
         if(g.phase==ENG_CHOICE){choice();continue;}
         if(g.phase==ENG_PICK){pick();break;}
         if(g.phase==ENG_HOLD)cargo();
         else{
-            if(route){
-                if(g.phase==ENG_ROLL){
-                    for(u8 i=0;i<15;++i)if(g.board[i]>=6)++p.miles;
-                }else if(g.phase==ENG_FALL)++p.miles;
-                if(p.miles>99)p.miles=99;
-            }
+            if(route)track();
+            if(g.phase==ENG_FALL)++p.slip.tumbles;
+            if(g.bonus)p.slip.feature+=g.pay;
+            else if(g.fall)p.slip.falls+=g.pay;
+            else p.slip.lines+=g.pay;
             if(g.phase==ENG_ROLL)roll();
             else if(g.phase==ENG_FALL)fall();
             else expand();
@@ -320,8 +341,11 @@ void play(void) BANKED {
         }
         gone=g.marks;
         memcpy(prior,g.board,15);
-        engine_next(&g,0);
+        u8 was=p.drive.active;
+        if(hot)drive_next(&g,&p.drive,0);
+        else engine_next(&g,0);
         if(g.phase!=ENG_DONE)save();
+        if(!was && p.drive.active)ignite();
     }
     settle();
 }

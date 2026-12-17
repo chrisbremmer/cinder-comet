@@ -12,7 +12,7 @@ A fresh Dragon appears in the middle of reel 5, then 4, 3, 2 and 1 on successive
 
 The first bonus spin starts at **×1**. Each actual fall adds one to the multiplier, up to **×8**. The multiplier survives between the five spins, including spins without a hit. A spin permits up to three falls. A hit on the third fall pays but does not cause another fall.
 
-**Reach seven falls across the five spins** to win a secret jackpot of **100 × the bonus stake** once, after the final spin. This fixed award leaves all four Freight meters intact. The regular line multiplier does not apply to it.
+**Reach seven falls across the five spins** to win the secret **Nova jackpot** of **100 × the bonus stake** once, after the final spin. This fixed award leaves all four Freight meters intact. The regular line multiplier does not apply to it.
 
 The win counter includes paid-board, bonus and jackpot credits. At mixed stakes the total can fall below the paid stake. The bank receives the gross award once at settlement, subject to the same balance cap as Classic.
 
@@ -80,3 +80,6 @@ cc -std=c11 -O3 -Isrc src/engine.c src/drive.c tools/drive_sim.c -lm -o build/dr
 ```
 
 The host suite compares 100,000 expanded boards to the original engine. It checks ten stakes, all 100 ordered stake switches, maximum single-step payout and jackpot boundaries. Its 400,000-cycle stream checks 682,095 state copies and replays. For a deterministic secret jackpot, begin with 39 scales valued at 39 credits total and seed `0x822607f2` at stake 1. The expected result is seven falls, 190 gross credits including the 100-credit secret jackpot, and final RNG state `0x91b6fbb9`.
+
+
+For the integration test, build the game and run `tests/overdrive.py` with the project's PyBoy interpreter from the repository root. The suite opens the release ROM and uses disposable in-memory SRAM. Nine fixed vectors check walking order, persistent multipliers, zero payout, mixed-stake loss, carry, Nova history and the receipt totals. They include reboots during ignition, spinning, falling and expansion. A separate run starts with an empty meter and seed `0x1234abcd`. It takes Sky Ride on paid starts 24, 59 and 68, then reaches the first Overdrive on start 79 with a final balance of 1,054. These are emulator checks. They do not establish physical cartridge behavior.

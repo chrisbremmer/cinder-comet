@@ -442,7 +442,7 @@ def brass(p, text, y, spacing=14, tall=True):
             for u in range(5):
                 if bits & (16>>u):
                     for dy in range(h):
-                        lean = (7*h-1-v*h-dy)//(2*h) if tall else (7-v)//4
+                        lean = (7*h-1-v*h-dy)//5 if tall else (7-v)//4
                         for dx in range(3 if tall else 2):
                             points.add((start+u*2+dx+lean,v*h+dy))
     d = ImageDraw.Draw(p)
@@ -493,6 +493,10 @@ def ranks():
             twinkle(d,4,y+8,3,3)
         q=p.crop((0,y,left-1,y+16))
         p.paste(q.transpose(Image.Transpose.FLIP_LEFT_RIGHT),(144-left+1,y))
+        # Keep a pixel of clear trim beneath the dragon's jaw.
+        for row in range(2,0,-1):
+            p.paste(p.crop((0,y+row-1,144,y+row)), (0,y+row))
+        d.line((0,y,143,y),0)
         tint(p,(0,y,144,y+8),top)
         tint(p,(0,y+8,144,y+16),bottom)
     return p

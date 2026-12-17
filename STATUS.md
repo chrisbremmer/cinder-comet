@@ -1,5 +1,7 @@
-# Release status · 17 December 2026
+# Cinder Comet • development status
 
-Version **1.0.0** targets Game Boy Color and ModRetro Chromatic. The reproducible 256 KiB image is `dist/cinder-comet.gbc`. The complete `make check` suite passed, the clean build matched byte for byte, and the exact release image opened in a local Binjgb player. The gallery and recording use button inputs on this ROM. The host simulator, emulator hooks, fixed seed, test sound mailbox and frame stress scene are separate from normal play.
+The integrated Overdrive cartridge boots with Classic, Voyage and Overdrive. The original release is at v1.0.0. The new ROM runs in PyBoy and Binjgb. The physical cartridge remains on v1.0.0.
 
-See [TESTING.md](TESTING.md) for validation, vectors and open checks. No physical validation or flash has taken place. The next meaningful verification is on hardware after an explicit request. Preserve save schema 1 or provide a migration if the profile changes. Continue treating the local fictional economy as standalone entertainment.
+- Classic trace and jackpot timing checks passed. Overdrive reached Nova from a cold reboot, and the meter filled from zero after 79 starts on the test seed.
+- The 199-byte profile migrated the previous release's Classic and Voyage saves. All 413 simulated write interruptions passed.
+- Next, tighten input handling at settlement, fix a cropped collection heading, check the final colors, run make check on the candidate and publish v1.1.0.

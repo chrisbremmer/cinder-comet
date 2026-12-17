@@ -21,6 +21,8 @@ void audio_mix(uint8_t music_on, uint8_t sfx_on) BANKED;
 void audio_music(uint8_t song) BANKED;
 /* Copy a jukebox title into at least 16 bytes of writable RAM. */
 void audio_title(uint8_t song, char *dest) BANKED;
+/* Note attacks since the last jukebox update, ordered as the four APU voices. */
+extern uint8_t audio_levels[4];
 void audio_fx(uint8_t event, uint8_t step) BANKED;
 void audio_tick(void) BANKED;
 
