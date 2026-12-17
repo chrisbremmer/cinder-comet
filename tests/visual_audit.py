@@ -23,6 +23,7 @@ def audit(seed, mode, gross, yawn=False):
     gb.set_emulation_speed(0)
     mem = gb.memory
     tiles = 0
+    frames = 0
     white = 0
     black = 0
     lengths = []
@@ -46,8 +47,9 @@ def audit(seed, mode, gross, yawn=False):
         return mem[support.SYM[name]]
 
     def tick():
-        nonlocal white, black, started
+        nonlocal white, black, started, frames
         gb.tick()
+        frames += 1
         px = gb.screen.ndarray[:, :, :3]
         if not started:
             started = px.min() < 50 and px.max() > 175
@@ -105,7 +107,7 @@ def audit(seed, mode, gross, yawn=False):
     prev = None
     wait = 0
     spun = False
-    for i in range(5200):
+    for _ in range(5200):
         tick()
         s = read('stage')
         if prev != s:
@@ -163,6 +165,26 @@ def audit(seed, mode, gross, yawn=False):
     else:
         raise AssertionError(('stalled', s))
     assert support.word(mem, 4, 4) == gross, (seed, gross)
+    if yawn:
+        # This longer run continues through the collection and into Voyage.
+        def keys(*buttons):
+            for button in buttons:
+                gb.button(button, 2)
+                for _ in range(30):
+                    tick()
+
+        keys('start', 'up', 'up', 'a')
+        # The two-digit counter once overwrote the final E.
+        at = 0x9800 + 9*32
+        heading = ''.join(chr((mem[0, at+x]-160) & 255) for x in range(20))
+        assert ' '.join(heading.split()) == 'RELIC CASE 0/12', heading
+        check('atlas', 'atlas', (0, 0, 160, 64), colors=True)
+        keys('b', 'down', 'a', 'right', 'a')
+        for j in range(5):
+            if j:
+                keys('a' if j == 3 else 'right')
+            check('relic'+str(j), 'relics', (j*16, 0, j*16+16, 16),
+                  (2, 13 if j < 3 else 12), colors=True)
     assert gaze == [0, 1, 2, 3, 4], gaze
     assert not lengths or max(lengths) <= 16, lengths
     required = {'title', 'face', 'icon', 'award', 'rank', 'crate' if freight else 'dragon'}
@@ -172,7 +194,7 @@ def audit(seed, mode, gross, yawn=False):
     if yawn:
         required.update({'pose6', 'pose8'})
     assert required <= captured, captured
-    print(f'{seed:08x} {mode} rank {rank+1}, {tiles} 2bpp patterns, frames {i}, '
+    print(f'{seed:08x} {mode} rank {rank+1}, {tiles} 2bpp patterns, frames {frames}, '
           f'white {white}, dark {lengths}, color diffs {sums}', flush=True)
     gb.stop(False)
     return white

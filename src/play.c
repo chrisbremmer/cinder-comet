@@ -17,6 +17,7 @@ static void frameplay(void){
     if(!p.drive.active && !p.skin && !p.dim && !(frame&7))set_bkg_palette_entry(7,2,frame&8?RGB(29,14,6):RGB(21,8,6));
 }
 static void intro(void){
+    if(p.drive.active)meters();
     stripline(17);
     if(g.bonus==ENG_DRIVE){
         stamp(1,17,"NOVA",2);num(6,17,g.used,1,2);stamp(7,17,"/5",5);
@@ -303,7 +304,7 @@ static void settle(void){
         if(g.tier)stamp(11,17,"+ POT",2);
         for(step=0;step<(skip?18:64);++step){finish();if(hit&J_A)break;}
     }
-    if(g.bonus==ENG_DRIVE && !p.drive.jackpot && g.win<10u*g.stake)cabinet();
+    if(g.bonus==ENG_DRIVE && (p.cash==LIMIT || (!p.drive.jackpot && g.win<10u*g.stake)))cabinet();
     board(g.board);
     announce();
 }
@@ -348,4 +349,8 @@ void play(void) BANKED {
         if(!was && p.drive.active)ignite();
     }
     settle();
+    // Sample the last presentation frame before arming the cabinet. An A
+    // edge arriving during the save or the skip must never buy a new spin.
+    finish();
+    hit=0;
 }

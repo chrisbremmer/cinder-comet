@@ -45,10 +45,10 @@ void museum(void) BANKED {
     for(u8 i=0;i<12;++i)if(p.unlocked&(1u<<i))++count;
     while(1){
         underline();
-        center(9,"RELIC CASE",0);
+        stamp(2,9,"RELIC CASE",0);
         num(14,9,count,2,2);stamp(16,9,"/12",2);
         u16 bit=1u<<c;
-        if(p.unlocked&bit)emblem(c,2,11);else stamp(2,11,"??",5);
+        if((p.unlocked&bit) || (p.inTrip && has(c)))emblem(c,2,11);else stamp(2,11,"??",5);
         stamp(5,11,relic[c],0);
         stamp(5,12,(p.inTrip && has(c))?"ON BOARD":p.unlocked&bit?"COLLECTED":"LOCKED",p.unlocked&bit?2:5);
         center(14,perk[c],6);
@@ -190,7 +190,7 @@ void encounter(void) BANKED {
             finish();
         }while(!hit);
         c=choose(c,3);
-        if(!(hit&J_A))continue;
+        if(!(hit&J_A) || (hit&(J_UP|J_DOWN|J_LEFT|J_RIGHT)))continue;
         if(c==2 && p.heat<3){audio_fx(FX_BACK,1);continue;}
         p.rival=p.rival>force?p.rival-force:0;
         if(c!=1 && p.rival)p.hull=p.hull>threat?p.hull-threat:0;

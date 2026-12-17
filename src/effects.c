@@ -67,7 +67,10 @@ void ignite(void) BANKED {
                 obj(i,16+(i*27)%116,98-2*t,13+((i+t)&3),i&1);
             }
         }
-        if(!(step%6) && step<=24)slab(8,10-((step/6)*1),112,3);
+        if(step==0 || step==6 || step==12){
+            u8 row=6-step/2;
+            slab(8,4+row,100+row*3,9-row);
+        }
         finish();if(hit&(J_A|J_B))break;
     }
     move_bkg(0,0);

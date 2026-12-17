@@ -58,7 +58,7 @@ static void portrait(void){
     screen(secret?NOVA:PRIZE);
 static const u16 fired[5][12] = {
     { /* comet */
-        RGB(2,2,4), RGB(6,7,12), RGB(14,17,24), RGB(26,30,31),
+        RGB(2,2,4), RGB(14,7,5), RGB(30,22,7), RGB(31,30,21),
         RGB(2,2,4), RGB(17,4,7), RGB(31,9,6), RGB(31,25,9),
         RGB(2,2,4), RGB(19,7,4), RGB(31,15,2), RGB(31,29,17),
     },
@@ -87,6 +87,9 @@ static const u16 fired[5][12] = {
         memcpy(pending,fired[g.tier],16);
         memcpy(pending+16,fired[g.tier]+8,8);
     }
+    if(rank==1 && !secret){
+        pending[13]=RGB(10,7,18);pending[14]=RGB(22,14,31);pending[15]=RGB(31,28,31);
+    }
     if(g.win>=g.stake*10u)banner(rank);
     center(12,secret?"NOVA JACKPOT":tierTitle[g.tier],color);
     if(g.prize){
@@ -108,7 +111,19 @@ static const u16 fired[5][12] = {
             if(step>24 && left>7)audio_fx(FX_COUNT,step>>2);
             if(left==7)audio_fx(FX_VOICE,1);
         }
+        // On the last beat a nova or a major rank blooms outward from
+        // the dragon, using eight of the available forty sprite entries.
         shower(step,12+5*size);
+        if(!p.calm && size>=2 && step>=len-28){
+            u8 r=step+28-len;
+            u8 x=secret?122:76;
+            u8 y=secret?56:41;
+            for(u8 k=0;k<8;++k){
+                u8 dx=(k==0 || k==4)?0:(k==2 || k==6)?r+r:r;
+                u8 dy=(k==2 || k==6)?0:r;
+                obj(32+k,k<4?x+dx:x-dx,(k<2 || k==7)?y-dy:y+dy,17+(r>>3),secret?2:0);
+            }
+        }
         if(!p.calm && gold && step<20)move_bkg((step&2)?1:0,0);
         else move_bkg(0,0);
         if(gold && !secret && !p.dim && !(step&15)){
@@ -140,7 +155,7 @@ void announce(void) BANKED {
         stripline(17);
         stamp(1,17,big?"FULL STEAM":"NET GAIN",0);
         stamp(13,17,"+",2);num(14,17,g.win-g.stake,3,2);
-        audio_fx(big?FX_BIG:FX_WIN,1);
+        audio_fx(FX_WIN,big?2:1);
         for(step=0;step<n;++step){
             if(!(step&3)){
                 u16 amount=((u16)g.win*(step+4))/n;

@@ -1,6 +1,14 @@
 #pragma bank 9
 #include "game.h"
 void meters(void) BANKED {
+    if(p.drive.active){
+        u8 n=p.drive.falls>DRIVE_GOAL?DRIVE_GOAL:p.drive.falls;
+        stamp(1,1,"FALLS",2);
+        num(1,2,n,2,0);stamp(3,2,"/7 ",5);
+        stamp(13,1,n==7?"NOVA!":"NOVA ",n==7?0:3);
+        centered(13,2,DRIVE_POT*p.drive.stake,5,0);
+        return;
+    }
     u8 alt=frame&128;
     stamp(1,1,alt?"MINOR":"GRAND",0);stamp(13,1,alt?"MINI ":"MAJOR",0);
     centered(1,2,g.jp[alt?1:3]*p.stake,5,0);
@@ -111,8 +119,8 @@ static void guide(u8 page){
             center(6,"OVERDRIVE",2);
             center(7,"PAID WILDS GIVE",5);
             center(8,"1 SCALE EACH",5);
-            center(9,"EXCEPT ON 3+ TIX",5);
-            center(10,"40 STARTS 5 FREE",0);
+            center(9,"EXCEPT 3+ TICKETS",5);
+            center(10,"40 SCALES = 5 FREE",0);
             center(11,"WILD REEL 5 TO 1",2);
             center(12,"+1X PER FALL TO X8",5);
             center(13,"7 FALLS WIN 100X",6);

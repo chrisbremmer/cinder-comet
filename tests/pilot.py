@@ -80,10 +80,10 @@ def classic():
     key('down',30)
     check(GUIDE)
     pages=set()
-    for i in range(7):
+    for i in range(9):
         pages.add(bytes(mem[0xd000:0xd240]))
         key('a',12)
-    assert len(pages)==7
+    assert len(pages)==9
     key('b',36)
     check(READY)
     key('start',30)
@@ -114,57 +114,110 @@ def classic():
     key('b',35)
     again()
     assert get(112)==1 and get(76,4)==106
-    print('PASS 106 paid spins, gross accounting, seven guide pages, record pages, display switches, Frost and 100-spin badge',seen)
+    print('PASS 106 paid spins, gross accounting, nine guide pages, record pages, display switches, Frost and 100-spin badge',seen)
     gb.stop(False)
+
+DUEL,JUKEBOX,IGNITE=range(17,20)
+ACTIVE,UNLOCK,PATH,HULL,RIVAL,HEAT,ROUND,GOAL=187,189,191,192,193,194,195,196
+
+def duel(reboot=False, recklessly=False):
+    global gb,mem
+    check(DUEL)
+    cursor=0
+    for turn in range(18):
+        threat=(1,4,0,3,1,5,0,3)[(get(ROUND)+get(PATH))%8]
+        bonus=(get(ACTIVE,2)>>9)&1
+        blast=get(HEAT)>=3
+        attack=2 if blast else 0
+        action=1 if threat>=3 and get(RIVAL)>(6 if blast else 2)+bonus else attack
+        if recklessly:action=0
+        if action!=cursor:key('right' if (action-cursor)%3==1 else 'left')
+        cursor=action
+        old=(get(ROUND),get(72,4),get(0,4))
+        key('a',58)
+        assert get(ROUND)==old[0]+1 and (get(72,4),get(0,4))==old[1:]
+        if state()==RESULT:return
+        check(DUEL)
+        if turn==0 and reboot:
+            before=tuple(get(i) for i in range(PATH,GOAL))
+            s=BytesIO()
+            gb.stop(ram_file=s)
+            s.seek(0)
+            gb=PyBoy(BytesIO(ROM),ram_file=s,window='null',sound_emulated=True)
+            mem=gb.memory
+            gb.set_emulation_speed(0)
+            gb.tick(175)
+            check(DUEL)
+            assert tuple(get(i) for i in range(PATH,GOAL))==before
+            cursor=0
+    raise AssertionError("duel failed to resolve")
 
 def voyage():
     start()
-    key('down')
-    key('a',32)
-    check(TRIP)
+    attempts=summits=0
     stages=set()
-    attempts=0
     picked=set()
-    while attempts<15:
+    restarted=duelboot=False
+    while attempts<35 and (summits<2 or len(picked)<3):
+        check(LOBBY)
+        key('down');key('a',40)
         check(TRIP)
-        current=get(116)
-        stages.add(current)
-        if current==1:key('right')
-        if current==2:key('left')
-        key('a',38)
-        check(READY)
-        assert get(117)==12 and get(118)==current+1
+        charm=attempts%3
+        for _ in range(charm):key('right')
+        key('a',20)
         picked.add(get(118))
-        for i in range(12):
-            spin(True)
-            if get(120):
-                gb.tick(30)
-                check(RESULT)
-                break
-            assert get(117)==11-i
-            if get(76,4)==1:
-                prev=(get(116),get(117),get(118),get(121,2))
-                again()
-                key('down');key('a',38)
-                check(READY)
-                assert prev==(get(116),get(117),get(118),get(121,2))
-        result=get(120)
-        assert result in (1,2,3)
-        key('a',37)
-        if result==2:
-            check(LOBBY)
-            assert get(100,4)==1 and get(104)&64
-            again()
-            key('a',36);key('select',36)
-            key('up');key('a');key('a')
-            assert get(112)==2 and get(100,4)==1
-            break
-        if result==3:
-            attempts+=1
-            check(LOBBY);key('down');key('a',38)
-    else:raise AssertionError('No summit reached')
+        assert get(118)==charm+1
+        path=summits&1
+        for current in range(3):
+            check(TRIP)
+            assert get(116)==current
+            stages.add(current)
+            if path:key('right')
+            key('a',44)
+            check(READY)
+            assert get(117)==12 and get(118)==charm+1
+            assert get(ACTIVE,2)&(1<<(3+current*2+path))
+            assert get(GOAL,2)==(12,14,18,20,22,25)[current*2+path]
+            for i in range(12):
+                spin(True)
+                if get(120):
+                    gb.tick(45)
+                    if get(120)==4:
+                        duel(not duelboot)
+                        duelboot=True
+                    check(RESULT)
+                    break
+                assert get(117)==11-i
+                if not restarted:
+                    prev=tuple(get(i) for i in [116,117,118,121,ACTIVE,PATH,GOAL])
+                    again()
+                    key('down');key('a',38)
+                    check(READY)
+                    assert prev==tuple(get(i) for i in [116,117,118,121,ACTIVE,PATH,GOAL])
+                    restarted=True
+            result=get(120)
+            assert result in (1,2,3)
+            key('a',44)
+            if result==2:
+                summits+=1
+                assert get(100,4)==summits and get(104)&64
+                check(LOBBY)
+            if result!=1:break
+        attempts+=1
     assert stages=={0,1,2} and picked=={1,2,3}
-    print('PASS route resume, three stations, three charms, Summit badge and Rose after reboot in',get(76,4),'paid spins')
+    assert get(UNLOCK,2)==4095 and summits>=2,(get(UNLOCK,2),summits)
+    again()
+    key('a',36);key('select',36)
+    key('up');key('a');key('a')
+    assert get(112)==2 and get(100,4)==summits
+    key('a')
+    assert get(112)==4
+    key('b',40)
+    key('b',40)
+    check(LOG)
+    key('b',40)
+    check(READY)
+    print('PASS 12 relics, 6 branches, station and duel resume, Rose and Jade in',attempts,'journeys and',get(76,4),'spins')
     gb.stop(False)
 
 if __name__=='__main__':

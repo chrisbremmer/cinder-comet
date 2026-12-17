@@ -47,6 +47,10 @@ check: math drive bench audio rom-test
 	"$(PYTHON)" tests/cartridge.py
 	"$(PYTHON)" tests/audio_release.py
 	"$(PYTHON)" tests/save_test.py
+	"$(PYTHON)" tests/migration.py
+	"$(PYTHON)" tests/overdrive.py
+	"$(PYTHON)" tests/jukebox.py
+	"$(PYTHON)" tests/art_v11.py
 	"$(PYTHON)" tests/pilot.py
 	"$(PYTHON)" tests/tempo.py
 	"$(PYTHON)" tests/visual_audit.py
