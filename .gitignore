@@ -1,0 +1,10 @@
+build/
+*.sav
+*.ram
+*.sym
+*.map
+*.noi
+*.ihx
+*.rel
+.DS_Store
+__pycache__/
