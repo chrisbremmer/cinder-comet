@@ -13,6 +13,13 @@ void ledger(u32 win) BANKED {
 }
 void cabinet(void) BANKED {
     screen(CAB);board(g.board);
+    if(p.skin){
+        set_bkg_palette_entry(7,2,p.skin==1?RGB(7,25,26):RGB(29,8,19));
+        set_bkg_palette_entry(7,3,p.skin==1?RGB(24,31,31):RGB(31,22,27));
+        set_bkg_palette_entry(7,1,p.skin==1?RGB(4,9,15):RGB(14,3,10));
+        set_bkg_palette_entry(0,1,p.skin==1?RGB(6,14,18):RGB(18,4,10));
+        set_bkg_palette_entry(0,2,p.skin==1?RGB(14,26,29):RGB(31,14,20));
+    }
     meters();ledger(g.win);
     ticker("A SPIN  DOWN PAYS");
     reveal();
@@ -98,7 +105,7 @@ static void guide(u8 page){
             const u8 needs[4]={11,13,14,15};
             for(u8 j=0;j<4;++j){
                 stamp(1,8+j*2,jpname[j],j);
-                num(6,8+j*2,needs[j],2,5);
+                num(7,8+j*2,needs[j],2,5);
                 num(9,8+j*2,g.jp[j]*p.stake,4,0);
                 num(15,8+j*2,caps[j]*p.stake,4,5);
             }
@@ -115,7 +122,7 @@ static void guide(u8 page){
             center(16,"NO CASH OR PRIZES",6);
         }
         ticker("<    /7    B BACK >");
-        num(5,17,page+1,1,0);
+        num(4,17,page+1,1,0);
         do finish();while(!hit);
         if(hit&(J_B|J_START))return;
         page=(hit&J_A)?(page+1)%7:cycle(page,7);
@@ -243,7 +250,7 @@ void voyage(void) BANKED {
     while(1){
         for(u8 i=10;i<18;++i)stripline(i);
         center(10,stops[p.station],0);
-        center(11,"12 SPINS PER STOP",5);
+        center(11,"12 SPINS PER STOP",0);
         center(12,"TICKET OR WILD +1",2);
         center(13,"EACH FALL +1",2);
         center(14,"<             >",0);

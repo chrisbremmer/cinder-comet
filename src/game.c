@@ -59,3 +59,23 @@ void main(void){
     #endif
     run();
 }
+void eyes(void){
+    static u8 lid[5],color[5],shut;
+    if(p.calm || scene!=CAB)return;
+    u8 timing=frame&127;
+    if(timing>11){
+        if(shut){
+            memcpy(map+POS(7,2),lid,5);memcpy(attr+POS(7,2),color,5);
+            shut=0;
+        }
+        return;
+    }
+    if(!shut){
+        memcpy(lid,map+POS(7,2),5);memcpy(color,attr+POS(7,2),5);
+        shut=1;
+    }
+    u8 k=127+5*(timing<6?timing/2:(11-timing)/2);
+    for(u8 i=0;i<5;i++){
+        map[POS(7,2)+i]=k++;attr[POS(7,2)+i]=4;
+    }
+}

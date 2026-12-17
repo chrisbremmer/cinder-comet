@@ -38,8 +38,9 @@ void run(void) BANKED {
         status();
         do{
             finish();
+            eyes();
             if(!(frame&127)){meters();notice=0;status();}
-            if(!p.dim && !(frame&15))set_bkg_palette_entry(7,2,frame&16?RGB(28,13,6):RGB(20,8,6));
+            if(!p.skin && !p.dim && !(frame&15))set_bkg_palette_entry(7,2,frame&16?RGB(28,13,6):RGB(20,8,6));
         }while(!hit);
         if(hit&J_A){
             notice=0;

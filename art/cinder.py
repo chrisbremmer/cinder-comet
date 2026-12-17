@@ -32,9 +32,9 @@ def tint(p,rect,k):
         for x in range(x0,x1):
             p.putpixel((x,y),k*4+(p.getpixel((x,y))&3))
 
-def stamp(p,x,y,pattern,flip=False):
+def stamp(p,x,y,pattern):
     for v,row in enumerate(pattern.strip().split()):
-        for u,c in enumerate(reversed(row) if flip else row):
+        for u,c in enumerate(row):
             if c!='.':p.putpixel((x+u,y+v),int(c))
 
 def export(p,path):
@@ -46,7 +46,7 @@ def export(p,path):
             assert len({c//4 for c in data})==1,(path,x,y)
             seen.add(bytes(c&3 for c in data))
     print('%s: %d distinct tiles'%(path,len(seen)))
-    p.save(path)
+    p.save(Path(__file__).with_name(path))
 
 # Dots are untouched, 0 cuts through, 1 = carved shadow, 2 = body, 3 = rim light.
 # Keep empty rows above and below for the independently travelling drum masks.
@@ -214,8 +214,6 @@ def symbols():
             tint(p,(x,y,x+8,y+8),v)
         sheet.paste(p,(24*i,0))
     return sheet
-if __name__=='__main__':
-    export(symbols(),'symbols.png')
 
 # Dragon couchant over the jackpot dials. One half, reflected about x=75.5.
 MASK = """
@@ -410,20 +408,6 @@ def cabinet():
             xx+=6
     tint(p,(96,112,152,120),2)
     return p
-
-def layout():
-    p=cabinet(); s=symbols(); d=ImageDraw.Draw(p)
-    for i,n in enumerate([5,1,6,7,4,0,2,3,0,1,7,4,2,3,5]):
-        p.paste(s.crop((24*n,0,24*n+24,24)),(16+24*(i%5),32+24*(i//5)))
-    from studies import text
-    for x,y,l,k in ((28,9,'GRAND',2),(124,9,'MAJOR',2),(28,17,'20384',3),(124,17,'12562',3),
-                    (36,121,'0002500',3),(80,121,'10',3),(124,121,'0000200',11),(80,137,'A  SPIN    DOWN  PAYS    START  MENU',23)):
-        for i,letter in enumerate(l):
-            text(d,x+(2*i+1-len(l))*(4 if y<136 else 2),y,letter,k)
-    return p
-if __name__=='__main__':
-    export(cabinet(),'cabinet.png')
-    layout().save('layout.png')
 
 # Illustrated plates use different ramps, but #0 remains full-bright hand lettering.
 ILLUSTRATION = [
@@ -638,8 +622,6 @@ def title():
     tint(p,(80,96,144,112),1)
     return p
 
-if __name__=='__main__':
-    export(title(),'title.png')
 
 def coin(d,x,y,r,k=3):
     disc(d,x,y+1,r+1,0)
@@ -779,8 +761,6 @@ def jackpot():
         tint(p,(x,56,x+16,80),0)
     return p
 
-if __name__=='__main__':
-    export(jackpot(),'jackpot.png')
 
 def junction():
     night=ILLUSTRATION[:]
@@ -935,5 +915,255 @@ def junction():
     tint(p,(48,40,64,56),3)
     tint(p,(96,40,112,56),2)
     return p
-if __name__=='__main__':
-    export(junction(),'junction.png')
+
+def cargo():
+    p=new(96,24)
+    for i in range(4):
+        q=new(24,24);d=ImageDraw.Draw(q)
+        if i==0:
+            # Unlit barrel with curved recessed sockets.
+            for yy in [2,19]:
+                d.line((5,yy,18,yy),1)
+            for yy in (7,15):
+                d.line((1,yy,1,yy+2),1)
+            d.line([(3,10),(3,7),(7,4),(11,4)],1)
+            d.line([(6,4),(8,4)],2)
+            d.line([(3,13),(3,16),(7,19),(11,19)],1)
+            d.point((7,17),1)
+            d.line((9,11,11,11),1)
+            d.line((11,9,11,13),1)
+            mirror(q,0,0,12,24)
+            tint(q,(0,0,24,24),5)
+        elif i<3:
+            # Square fittings, curved boiler, studs and inlet valves.
+            stamp(q,0,0,"""
+            ............
+            .......33333
+            ......321111
+            ...3..233333
+            ..3232112222
+            ..2211321111
+            ...112221111
+            ..2111210000
+            .33211200000
+            .22212100000
+            .12112100000
+            .12112100000
+            .32112100000
+            .22112100000
+            .12112100000
+            .11211200000
+            ..2111210000
+            ...112221111
+            ..3311321111
+            ..1222112222
+            ...1..233333
+            ......221111
+            .......11111
+            ............
+            """)
+            mirror(q,0,0,12,24)
+            d.line((6,8,6,11),3)
+            d.line((7,7,8,6),3)
+            d.line((6,19,16,19),2)
+            d.line((14,19,16,19),1)
+            d.line((12,4,17,4),1)
+            d.line((12,6,15,6),2)
+            d.line((17,12,17,15),2)
+            d.line((13,17,15,17),2)
+            d.point((13,3),2)
+            d.line((8,1,12,1),3)
+            d.line((13,1,16,1),2)
+            tint(q,(0,0,24,24),0 if i==1 else 6)
+            for xx in (0,16):
+                for yy in (0,16):
+                    tint(q,(xx,yy,xx+8,yy+8),4 if i==1 else 3)
+        else:
+            d.rounded_rectangle((1,3,22,21),2,1,0)
+            d.rectangle((3,5,20,19),2)
+            for y in range(7,19,3):
+                d.line((4,y,19,y),1)
+            d.line((4,7,18,18),1,4)
+            d.line((4,7,18,18),2,2)
+            d.line((19,7,5,18),1,4)
+            d.line((19,7,5,18),2,2)
+            for x in [3,17]:
+                d.rectangle((x,4,x+2,20),1)
+                d.line((x,5,x,18),3)
+                d.line((x+1,5,x+1,18),2)
+            for y in [4,10,18]:
+                d.line((2,y,21,y),1,2)
+                d.line((3,y,19,y),2)
+                for x in (4,18):d.point((x,y),3)
+            d.line((3,4,14,4),3)
+            d.rectangle((7,7,15,16),0)
+            stamp(q,9,8,"""
+            .333.
+            3...3
+            ....3
+            ...3.
+            ..3..
+            .....
+            ..2..
+            """)
+            tint(q,(0,0,24,24),0)
+            tint(q,(8,8,16,16),2)
+            tint(q,(0,8,8,16),7)
+            tint(q,(16,8,24,16),7)
+        p.paste(q,(24*i,0))
+    return p
+
+def dragon():
+    p=new(24,72);d=ImageDraw.Draw(p)
+    # Stamp a horned head above the curling fire tail.
+    stamp(p,1,1,"""
+    ............22........
+    .33........12221......
+    ..2331.....122221.....
+    ...233221122211..11...
+    ....123322222211122...
+    .22..1232222222221....
+    ..2222222223222111....
+    ...112211022322211....
+    .1222233300222222221..
+    ...1222332022233333321
+    ....122211222222211201
+    ..12322222221122211121
+    .12221122221331111111.
+    ....112221..33...23...
+    ...122221.2..3....3...
+    ..122221..22222.......
+    ..12222112222222221...
+    .1222222121111111111..
+    .122222221............
+    .1222122221...........
+    .11222222221..........
+    ..112222222221........
+    """)
+    stamp(p,1,23,"""
+    ...111222222231...2...
+    .2..112122222331..21..
+    .21..112221223331122..
+    .221..122222223322221.
+    ..221..11221122232221.
+    ...22112222222222221..
+    ....22222111111222211.
+    .1...2211000000112221.
+    .12..2110000300012221.
+    .12212100002320001211.
+    .12212100002320001221.
+    ..1221000023332000121.
+    ...121002223332220121.
+    ...121233333333333121.
+    ..1121002223332220121.
+    ..1221000023332000121.
+    .12221100002320001211.
+    .12222110002320001221.
+    .12222110000300011221.
+    .1222221100000011221..
+    .122322211111111221...
+    .12332222222222211..1.
+    .123222211221111....2.
+    .122222222221......21.
+    .12222212221....22221.
+    ..1222222221...12221..
+    ..12212222222111221...
+    ...1222222222222221...
+    ....11222222222211....
+    .2...11222222211...1..
+    .21....1111221...12...
+    ..211.....1121..1221..
+    ..1221.....12..1221...
+    ...122221..2..1221....
+    ....122221...1221.....
+    .....12222111221......
+    ....11122222221.......
+    ...11212232222221.....
+    ...12222333211122.....
+    ...122233332221.12....
+    ....1222333221...1....
+    .....11223221.........
+    ......112221..........
+    .......1221....1......
+    .......121...12.......
+    .......11..12.........
+    ........111...........
+    ......................
+    """)
+    twinkle(d,20,19,3)
+    twinkle(d,19,57,3,2)
+    twinkle(d,2,65,3,1)
+    tint(p,(0,0,24,72),1)
+    tint(p,(0,0,8,8),0)
+    tint(p,(8,0,24,16),4)
+    tint(p,(8,16,16,32),4)
+    tint(p,(8,32,16,48),0)
+    tint(p,(0,40,8,56),4)
+    tint(p,(8,48,24,56),4)
+    tint(p,(8,56,16,72),4)
+    return p
+
+
+def blink():
+    """Three closing poses. Play the frames in reverse to reopen."""
+    p = new(40, 24)
+    for i, eye in enumerate([
+        """
+        22100011122222211222
+        21111100111222112221
+        21000333001111122211
+        21033330333011222112
+        22133320333012221122
+        11102220332012211222
+        12221110221121122322
+        12222221111211233322
+        """,
+        """
+        22111111122222211222
+        21122111111222112221
+        21222211111111122211
+        21000112221111222112
+        22133000000012221122
+        11102220332012211222
+        12221110221121122322
+        12222221111211233322
+        """,
+        """
+        22111111122222211222
+        21122111111222112221
+        21222221111111122211
+        21122222221111222112
+        22111222222112221122
+        11100111111112211222
+        12221000001121122322
+        12222221111211233322
+        """,
+    ]):
+        stamp(p, 0, i*8, eye)
+        mirror(p, 0, i*8, 20, 8)
+    tint(p, (0, 0, 40, 24), 4)
+    return p
+
+
+def contact():
+    """An RGB proof for review. This image is not part of the ROM."""
+    card = Image.new('RGB', (336, 344), '#22182c')
+    drum = cabinet()
+    icons = symbols()
+    for i, n in enumerate([5, 1, 6, 7, 4, 0, 2, 3, 0, 1, 7, 4, 2, 3, 5]):
+        drum.paste(icons.crop((24*n, 0, 24*n+24, 24)), (16+24*(i%5), 32+24*(i//5)))
+    for x, y, img in [
+        (4, 4, title()), (172, 4, drum),
+        (4, 156, jackpot()), (172, 156, junction().crop((0, 0, 160, 80))),
+        (172, 247, cargo()), (308, 247, dragon()),
+        (172, 280, blink()),
+        (4, 312, icons),
+    ]:
+        card.paste(img.convert('RGB'), (x, y))
+    return card
+
+
+if __name__ == '__main__':
+    masters = [symbols, cabinet, title, jackpot, junction, cargo, dragon, blink]
+    for draw in masters:
+        export(draw(), draw.__name__ + '.png')

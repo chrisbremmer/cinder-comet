@@ -41,6 +41,7 @@ void hardware(void){
     set_bkg_data(216,40,huge);
     VBK_REG=0;
     set_bkg_data(192,64,typeface);
+    set_bkg_data(64,78,special);
     set_sprite_data(0,sizeof(flecks)/16,flecks);
     SWITCH_ROM(old);
 }
@@ -109,4 +110,49 @@ void centered(u8 x,u8 y,u32 n,u8 span,u8 c){
     memset(map+POS(x,y),T(' '),span);
     memset(attr+POS(x,y),c,span);
     num(x+(span-len)/2,y,n,len,c);
+}
+void slab(u8 x,u8 y,u8 tile,u8 rows){
+    for(u8 j=0;j<rows;++j){
+        u16 k=POS(x,y+j);
+        for(u8 i=0;i<3;++i){
+            map[k]=tile;
+            attr[k++]=tint[tile++-64];
+        }
+    }
+}
+// Place new cells in the order supplied by gravity. Original survivors move
+// one symbol for every marked gap beneath them. Clip above the first row.
+void drops(u8 *cells,u16 mask,u8 tick){
+    static const u8 phase[]={0,0,1,2,3,4,6,8,10,13,17,20,24};
+    for(u8 r=0;r<5;++r,cells+=3,mask>>=3){
+        if(!(mask&7))continue;
+        u8 x=2+r*3,j=3;
+        for(u8 y=4;y<13;++y){
+            memset(map+POS(x,y),T(' '),3);
+            memset(attr+POS(x,y),0,3);
+        }
+        u8 gap=0;
+        for(u8 i=3;i>0;--i){
+            if(mask&(1<<(i-1))){++gap;continue;}
+            --j;
+            u8 up=gap*(24-phase[tick]);
+            u8 row=4+3*j-(up+4)/8;
+            u8 k=slot[cells[j]]+part[(24-up%24)%24];
+            for(u8 v=0;v<3;++v){
+                u16 at=POS(x,row+v);
+                for(u8 z=0;z<3;++z){map[at]=k;attr[at++]=ink[k++];}
+            }
+        }
+        while(j){
+            --j;
+            u8 up=gap*(24-phase[tick]);
+            i8 row=4+3*j-(up+4)/8;
+            u8 k=slot[cells[j]]+part[(24-up%24)%24];
+            for(i8 v=0;v<3;++v){
+                if(row+v<4){k+=3;continue;}
+                u16 at=POS(x,row+v);
+                for(u8 z=0;z<3;++z){map[at]=k;attr[at++]=ink[k++];}
+            }
+        }
+    }
 }

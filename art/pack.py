@@ -117,3 +117,14 @@ for digit in '0123456789':
         for x in (0,8):
             glyphs.extend(tile([pixels[(y+j)*16+x+i] for j in range(8) for i in range(8)]))
 emit(4,'huge',glyphs)
+# In cabinet bank, tiles 64..99 are cores, 100..126 dragon and 127..141 eyes
+sheet=[]; dyes=[]
+for name,width in [('cargo',3),('dragon',3),('blink',5)]:
+    p=Image.open('art/'+name+'.png')
+    for k in range(0,p.width,8*width):
+        for y in range(0,p.height,8):
+            for x in range(k,k+8*width,8):
+                t,c=block(p,x,y)
+                sheet.extend(t);dyes.append(c)
+emit(4,'special',sheet)
+emit(0,'tint',dyes)
