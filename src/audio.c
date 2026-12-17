@@ -156,6 +156,57 @@ static const Bar quest[] = {
     {Bdom, {B4,_,_,_,_,_, Fs4,_,_,Eb4,_,_}}
 };
 
+/* Hot Rails. 3+3+2 on the wheels, a clipped tune over the bar line,
+ * then a second octave and a four-bar downhill run. */
+static const Bar overdrive[] = {
+    {Em,   {E5,_,B4,E5, _,D5,B4,_, G4,_,_,A4, _,B4,_,_}},
+    {Dmaj, {_,A4,_,D5, _,A4,Fs4,_, D4,_,Fs4,A4, _,D5,_,_}},
+    {Am,   {C5,_,A4,C5, _,B4,A4,_, E4,_,G4,A4, _,B4,C5,_}},
+    {Bdom, {B4,_,_,_, _,_,Fs4,_, B3,_,B4,_, _,_,D5,Eb5}},
+    {Em,   {E5,_,B4,E5, _,G5,E5,_, B4,_,_,D5, _,E5,_,_}},
+    {Amaj, {Cs5,_,A4,Cs5, _,E5,Cs5,_, A4,_,_,B4, _,Cs5,_,_}},
+    {Cmaj, {C5,_,G4,_, B4,_,E4,_, C5,_,G4,_, D5,_,G4,_}},
+    {Dmaj, {Fs4,_,_,A4, _,_,D5,_, _,_,e(D5),_, _,_,D4,Fs4}},
+    {Gmaj, {G4,_,_,_, _,_,D5,_, B4,_,_,_, _,G4,A4,B4}},
+    {Dmaj, {A4,_,_,_, _,_,D5,_, Fs5,_,_,_, _,D5,A4,_}},
+    {Am,   {C5,_,_,_, E5,_,_,_, A5,_,_,G5, _,E5,_,_}},
+    {Bdom, {Fs5,_,Eb5,B4, _,A4,Fs4,_, B3,_,_,_, _,_,B4,D5}}
+};
+
+/* Iron Fangs. Seven beats grouped 2+2+3. The second engine's response
+ * is a register lower, with wider pulse duty and a semitone grind. */
+static const Bar duel[] = {
+    {Em,   {E5,_,B4,_, D5,_,B4,_, G4,_,_,Fs4,G4,A4}},
+    {Fmaj, {F4,_,_,E4, F4,_,C4,_, A3,_,_,_,e(A3),_}},
+    {Em,   {B4,_,G4,_, E4,_,B4,_, D5,_,B4,_,E5,_}},
+    {Bdom, {B3,_,_,C4, B3,_,Fs4,_, Eb4,_,_,_,A3,_}},
+    {Am,   {E5,_,A4,B4, C5,_,E5,_, G5,_,E5,_,C5,_}},
+    {Eb,   {Eb4,_,D4,Eb4, _,_,Bb3,_, G3,_,Bb3,_,D4,_}},
+    {Dmaj, {D5,_,_,A4, Fs4,_,_,A4, D5,_,_,E5,Fs5,_}},
+    {Bdom, {B3,_,Fs4,_, B3,_,Fs4,_, Eb4,_,B3,_,_,_}},
+    {Em,   {B4,_,_,_, D5,_,B4,_, E5,_,_,_,_,_}},
+    {Cmaj, {C4,_,_,_, E4,_,G4,_, B4,_,_,A4,G4,_}},
+    {Fmaj, {F5,_,C5,_, A4,_,F4,_, E4,_,_,G4,A4,_}},
+    {Bdom, {Fs4,_,Eb4,_, B3,_,Fs4,_, B4,_,_,_,D5,Eb5}}
+};
+
+/* Star Dragon. A suspended major answer to the whistle. The short upper
+ * echoes are part of the melody so they survive the jackpot drum roll. */
+static const Bar star[] = {
+    {Emaj, {B5,_,_,Ab5,_,_, E5,_,_,e(E5),_,_}},
+    {Db,   {Cs5,_,_,E5,_,_, Ab5,_,B5,_,e(B5),_}},
+    {Amaj, {A5,_,_,_,_,E5, Cs5,_,_,B4,_,_}},
+    {Bdom, {Fs5,_,_,Eb5,_,_, B4,_,_,_,e(B4),_}},
+    {Emaj, {Ab4,_,_,B4,_,_, E5,_,_,Fs5,_,_}},
+    {Fsm,  {A5,_,_,_,e(A5),_, Fs5,_,_,Cs5,_,_}},
+    {Amaj, {E5,_,_,_,_,Cs5, A4,_,_,B4,_,_}},
+    {Emaj, {Ab4,_,_,_,e(Ab4),_, _,_,_,B4,_,_}},
+    {Cmaj, {G5,_,_,E5,_,_, D5,_,_,B4,_,_}},
+    {Dmaj, {A4,_,_,D5,_,_, Fs5,_,_,_,e(Fs5),_}},
+    {Emaj, {E5,_,_,B4,_,_, Ab4,_,_,B4,_,_}},
+    {Bdom, {Fs5,_,_,_,_,_, _,_,_,B4,Eb5,Fs5}}
+};
+
 /* Bass, offbeat stabs and brushed wheels. Steps 1-3 on the last row
  * mark a hat, a brush and an axle thump respectively. */
 static const Groove rhythm[SONG_COUNT] = {
@@ -179,7 +230,16 @@ static const Groove rhythm[SONG_COUNT] = {
      {3,_,1,_, 2,_,_,1, 3,_,1,_, 2,_,1,1}},
     {{1,_,2,1, _,_,3,_, 2,1,_,_},
      {_,_,_,5, _,6,_,_, _,5,_,4},
-     {3,_,1,_, _,1,2,_, 1,_,_,1}}
+     {3,_,1,_, _,1,2,_, 1,_,_,1}},
+    {{1,_,_,2, _,_,3,_, 1,_,_,2, _,_,3,_},
+     {_,4,_,_, 5,_,_,6, _,4,_,_, 6,_,_,7},
+     {3,_,1,_, 2,_,3,1, 3,_,1,3, 2,_,1,1}},
+    {{1,_,3,_, 1,_,2,_, 1,_,_,2,_,3},
+     {_,_,_,4, _,_,_,5, _,6,_,_,5,_},
+     {3,_,1,_, 2,_,1,_, 3,_,1,2,_,1}},
+    {{1,_,_,_, _,_,2,_, _,_,_,_},
+     {4,_,5,6, _,7,8,_, 7,6,_,5},
+     {3,_,_,_, _,_,1,_, _,_,_,_}}
 };
 #define SCORE(data,steps,ticks,swing,duty,env) \
     {data, sizeof(data)/sizeof(Bar), steps, ticks, swing, duty, env}
@@ -190,8 +250,27 @@ static const Song scores[SONG_COUNT] = {
     SCORE(hold,     16, 8,0,0x40,0x63),
     SCORE(pick,     12,11,0,0x00,0x64),
     SCORE(jackpot,  16, 6,0,0x80,0x93),
-    SCORE(quest,    12, 8,0,0x80,0x73)
+    SCORE(quest,    12, 8,0,0x80,0x73),
+    SCORE(overdrive,16, 6,1,0x40,0x72),
+    SCORE(duel,     14, 7,0,0x40,0x83),
+    SCORE(star,     12, 8,0,0x80,0x74)
 };
+
+/* The caller may be in any bank. Only copy characters out, never expose
+ * a pointer into this bank to the cabinet or menu code. */
+static const char track_names[SONG_COUNT][16] = {
+    "PLATFORM STEAM", "NIGHT FREIGHT", "OVER THE CLOUDS", "COUPLERS",
+    "CONSTELLATIONS", "CROWN OF SPARKS", "RED WIND", "HOT RAILS",
+    "IRON FANGS", "STAR DRAGON"
+};
+void audio_title(uint8_t song, char *dest) BANKED {
+    if(song >= SONG_COUNT) {
+        *dest = 0;
+        return;
+    }
+    const char *s = track_names[song];
+    while((*dest++ = *s++)) { }
+}
 
 /* Effects temporarily own pulse 1 and the noise channel. All pitches
  * are written as notes so the coin and cascade tones can share a key. */
@@ -262,12 +341,61 @@ static const Hit unlock[]   = {
     {4,B4,0x71,0x40,0,0},{8,E5,0x72,0x40,0x42,0x31},
     {12,A5,0x62,0x40,0,0},END
 };
+/* Four rank calls, each with its own rhythm. The whistle above (big)
+ * gives way to a brass triplet, a low ignition and a stair of octaves. */
+static const Hit mega[] = {
+    {5,B3,0x81,0x80,0x63,0x63},{5,E4,0x71,0x80,0,0},
+    {5,Ab4,0x71,0x80,0,0},{8,B4,0x82,0x40,0x44,0x43},
+    {3,E5,0x71,0x40,0,0},{3,Fs5,0x71,0x40,0,0},
+    {8,Ab5,0x72,0x80,0x32,0x32},{4,B4,0x62,0x80,0,0},
+    {15,E5,0x83,0x80,0x33,0x43},END
+};
+static const Hit inferno[] = {
+    {6,E3,0x91,0x40,0x65,0x92},{3,B3,0x71,0x40,0x55,0x62},
+    {3,E4,0x71,0x40,0x44,0x52},{6,Ab4,0x82,0x80,0x33,0x42},
+    {3,B3,0x71,0x40,0x52,0x42},{3,E4,0x71,0x40,0x44,0x42},
+    {6,B4,0x82,0x80,0x33,0x32},{3,E4,0x61,0x40,0,0},
+    {3,Ab4,0x61,0x40,0,0},{6,E5,0x82,0x80,0x43,0x52},
+    {3,Fs5,0x71,0x40,0,0},{3,Ab5,0x71,0x40,0,0},
+    {5,B5,0x72,0x40,0x23,0x32},{15,E5,0x83,0x80,0x42,0x54},END
+};
+static const Hit supernova[] = {
+    {3,E3,0x81,0x80,0x63,0x62},{3,E4,0x71,0x40,0x52,0x52},
+    {3,B3,0x71,0x80,0x54,0x42},{3,B4,0x71,0x40,0x42,0x42},
+    {3,E4,0x71,0x80,0x43,0x32},{3,E5,0x71,0x40,0x33,0x32},
+    {3,Ab4,0x71,0x80,0x41,0x32},{3,Ab5,0x61,0x40,0x32,0x21},
+    {6,B5,0x62,0x40,0,0},{6,E6,0x52,0x00,0x23,0x22},
+    {10,_,0,0,0,0},
+    {6,B4,0x82,0x80,0x62,0x73},{6,E5,0x82,0x80,0x51,0x52},
+    {6,Ab5,0x72,0x80,0x42,0x42},{18,B5,0x74,0x80,0x33,0x43},END
+};
+static const Hit yawn[] = {
+    {4,E3,0x42,0x40,0x73,0x23},{4,G3,0x52,0x40,0x65,0x23},
+    {4,A3,0x62,0x40,0,0},{6,B3,0x63,0x80,0x62,0x32},
+    {6,Bb3,0x52,0x80,0x54,0x23},{4,G3,0x52,0x80,0,0},
+    {4,E3,0x42,0x80,0x65,0x24},{10,B2,0x43,0x80,0x75,0x24},END
+};
+static const Hit fire[] = {
+    {3,E3,0x91,0x80,0x73,0x72},{3,B3,0x62,0x40,0x62,0x72},
+    {3,E4,0x51,0x40,0x54,0x63},{4,B4,0x41,0x00,0x43,0x53},
+    {5,_,0,0,0x33,0x43},{10,_,0,0,0x41,0x34},END
+};
+static const Hit scale_fx[] = {
+    {3,E4,0x51,0x40,0x33,0x21},{8,B4,0x52,0x00,0,0},END
+};
+static const Hit relic[] = {
+    {4,A4,0x61,0x00,0x31,0x21},{5,E5,0x62,0x40,0,0},
+    {4,B4,0x51,0x00,0,0},{6,Fs5,0x62,0x40,0x33,0x21},
+    {4,D5,0x51,0x00,0,0},{10,A5,0x63,0x40,0x42,0x22},
+    {9,E5,0x32,0x00,0,0},END
+};
 static const Hit *const effects[FX_COUNT_MAX] = {
     menu_fx, accept_fx, back_fx, windup, stop_fx, wildfire, scatter,
     drop_fx, mult, whistle, lock_fx, pick_fx, coin, win_fx, big,
-    comet, dragon, unlock
+    comet, dragon, unlock, mega, inferno, supernova, yawn, fire, scale_fx, relic
 };
 static const uint8_t scale[8] = {0,3,5,7,10,12,15,17};
+static const uint8_t bright[8] = {0,2,4,7,9,12,14,16};
 static const uint8_t wheel[] = {0x42,0x54,0x43,0x54};
 #undef _
 
@@ -323,7 +451,7 @@ void audio_init(void) BANKED {
 }
 
 void audio_mix(uint8_t music_on, uint8_t sfx_on) BANKED {
-    if(sound && !sfx_on && (current || air)) {
+    if(sound && !sfx_on) {
         current = 0;
         air = fx_wait = 0;
         quiet_keys();
@@ -350,6 +478,7 @@ void audio_fx(uint8_t event, uint8_t step) BANKED {
     if(!sound || event >= FX_COUNT_MAX) return;
     /* Do not let a counting tick clip a reveal or fanfare. */
     if(event == FX_COUNT && current && effect != FX_COUNT) return;
+    if(event == FX_YAWN && (current || air)) return;
     air = event == FX_SPIN ? 114 : 0;
     switch(event) {
     case FX_STOP:
@@ -359,10 +488,12 @@ void audio_fx(uint8_t event, uint8_t step) BANKED {
         break;
     case FX_DROP:
     case FX_MULT:
+    case FX_SCALE:
         transpose = scale[step > 7 ? 7 : step];
         break;
     case FX_COUNT:
-        transpose = scale[step & 7u];
+        transpose = (tune == SONG_STAR || tune == SONG_JACKPOT)
+            ? bright[step & 7u] : scale[step & 7u];
         break;
     default:
         transpose = 0;
@@ -404,7 +535,7 @@ static void play_step(void) {
     note = b->melody[pos];
     if(note) {
         lead = pitch[note & 127u];
-        NR21_REG = s->duty;
+        NR21_REG = (tune == SONG_DUEL && (bar & 1u)) ? 0x80 : s->duty;
         NR22_REG = (note & 128u) ? 0x32 : s->envelope;
         NR23_REG = lead;
         NR24_REG = 0x80 | (lead >> 8);
@@ -422,7 +553,11 @@ static void play_step(void) {
         note = g->keys[pos];
         if(note) {
             if(repeat && note < 8) ++note;
-            strike(h[note],0x40, (pos & 1u) ? 0x31 : 0x42);
+            if(tune == SONG_STAR) {
+                strike(h[note]+12,0x00,(pos & 1u) ? 0x21 : 0x32);
+            } else {
+                strike(h[note],0x40, (pos & 1u) ? 0x31 : 0x42);
+            }
         }
         switch(g->drums[pos]) {
         case 1: noise(0x31,0x21); break;

@@ -7,9 +7,12 @@ import numpy as np
 from pyboy import PyBoy
 
 # Phrases per theme, length of a phrase in frames before swing.
-LOOPS = (8 * 144, 24 * 144, 8 * 112, 8 * 128, 8 * 132, 8 * 96, 8 * 96)
-NAMES = ('Platform', 'Freight', 'Clouds', 'Couplers', 'Stars', 'Crown', 'Wind')
-MIX, MUSIC, FX, CLEAR = range(1, 5)
+LOOPS = (8 * 144, 24 * 144, 8 * 112, 8 * 128, 8 * 132, 8 * 96, 8 * 96,
+         12 * 96, 12 * 98, 12 * 96)
+NAMES = ('PLATFORM STEAM', 'NIGHT FREIGHT', 'OVER THE CLOUDS', 'COUPLERS',
+         'CONSTELLATIONS', 'CROWN OF SPARKS', 'RED WIND', 'HOT RAILS',
+         'IRON FANGS', 'STAR DRAGON')
+MIX, MUSIC, FX, CLEAR, TITLE = range(1, 6)
 
 def render(frames):
     samples = []
@@ -30,7 +33,12 @@ def run():
     gb.tick(150, False, True)
     assert gb.memory[0xc803] == 0xa7 and gb.memory[0xff4d] & 128
     songs, effects = gb.memory[0xc806], gb.memory[0xc807]
-    assert songs == len(LOOPS) and effects == 18
+    assert songs == len(LOOPS) == len(NAMES) and effects == 25
+    for index, name in enumerate(NAMES + ('',)):
+        send(TITLE, index)
+        field = bytes(gb.memory[0xc810:0xc821])
+        assert field[:len(name)+1] == name.encode('ascii') + b'\0', index
+        assert field[16] == 0xa5, 'jukebox title overrun'
     send(CLEAR)
     send(MIX, 1, 0)
     initials = set()
@@ -52,12 +60,24 @@ def run():
         send(FX, event)
         assert render(5).std() == 0
     send(MIX, 0, 1)
+    ranks = {}
     for event in range(effects):
         send(FX, event)
         signal = render(12)
         assert signal.std() > 0.1, (event, signal.std())
-        render(130)
+        tail = render(130)
+        if event in (14, 18, 19, 20):
+            # Compare the decays of the four ranks. The upper ranks should
+            # build in length and retain their accents through the count.
+            ranks[event] = np.flatnonzero(tail[:,0])[-1] / gb.sound.sample_rate
         assert render(4).std() == 0, event
+    assert ranks[14] < ranks[18] < ranks[19] < ranks[20], ranks
+    send(FX, 20)
+    for tick in range(18):
+        send(FX, 12, tick)
+        render(3)
+    assert render(12).std() > 0.5, 'coin tick cut the Supernova tail'
+    render(50)
 
     # On hardware the low period register is write-only, so use PCM to
     # confirm the five distinct notes by matching expected fundamentals.
@@ -70,7 +90,7 @@ def run():
         wanted = 164.814 * 2 ** (semitone / 12)
         got = bins[spectrum.argmax()]
         assert abs(got - wanted) < 20, (reel, wanted, got)
-    print('Isolated effects tested', effects, 'including all five reel pitches')
+    print('Isolated effects tested', effects, 'including all five reel pitches and four ranks')
     send(MIX, 1, 1)
     for event in range(effects):
         send(FX, event, 255)

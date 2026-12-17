@@ -10,6 +10,7 @@ volatile uint8_t __at(0xC804) update_cost;
 volatile uint8_t __at(0xC805) peak_cost;
 volatile uint8_t __at(0xC806) song_count;
 volatile uint8_t __at(0xC807) fx_count;
+uint8_t __at(0xC810) name[17];
 void main(void) {
     uint8_t start;
     cpu_fast();
@@ -25,6 +26,10 @@ void main(void) {
         case 2: audio_music(value); break;
         case 3: audio_fx(value, step); break;
         case 4: peak_cost = 0; break;
+        case 5:
+            name[16] = 0xA5;
+            audio_title(value, (char*)name);
+            break;
         }
         command = 0;
         audio_tick();

@@ -20,19 +20,46 @@ Reserve the major cadence for a material positive result. A reel can make the sa
 
 ## Cinder Comet score
 
-The E – B – D – B – G whistle appears in several forms. At the platform, it jumps an octave and falls away into a short echo. On the night run, the wheel sound fills the empty beats between fragments. In the sky, a faster line turns the fall into a dance. A jackpot raises G to G♯ and resolves in E major. The original score, 32-sample bass waveform, rhythm tables and 18 effect sequences live together in [audio.c](../src/audio.c).
+The E – B – D – B – G whistle appears in several forms. At the platform, it jumps a fifth and falls away into a short echo. On the night run, the wheel sound fills the empty beats between fragments. In the sky, a faster line turns the fall into a dance. A jackpot raises G to G♯ and resolves in E major. The original score, 32-sample bass waveform, rhythm tables and 25 effect sequences live together in [audio.c](../src/audio.c).
 
 | Cue | Timing | Duration before altered accompaniment | Role |
 |---|---|---|---|
-| Steam at the Platform | 8 × 16 steps, 9 frames | 19.3 s | Opening whistle |
+| Platform Steam | 8 × 16 steps, 9 frames | 19.3 s | Opening whistle |
 | Night Freight | 24 × 16, 11/7 alternating | 57.9 s | Cabinet shuffle with a quiet bridge |
 | Over the Clouds | 8 × 16, 8/6 alternating | 15.0 s | Free play |
-| Locking Couplers | 8 × 16, 8 frames | 17.1 s | Hold and respin |
+| Couplers | 8 × 16, 8 frames | 17.1 s | Hold and respin |
 | Constellations | 8 × 12, 11 frames | 17.7 s | Choice music box |
 | Crown of Sparks | 8 × 16, 6 frames | 12.9 s | Jackpot brass |
 | Red Wind | 8 × 12, 8 frames | 12.9 s | Voyage gallop |
+| Hot Rails | 12 × 16, 7/5 alternating | 19.3 s | Overdrive |
+| Iron Fangs | 12 × 14, 7 frames | 19.7 s | Rival locomotive duel |
+| Star Dragon | 12 × 12, 8 frames | 19.3 s | Secret jackpot |
 
 Durations assume a call to the player every 1/59.73 second. A paused game loop also pauses score advancement, though the APU envelopes keep running. Each alternate pass raises the accompaniment to adjacent chord tones. The lead vibrato changes the pitch register without retriggering the envelope. A spin starts with a low lever sound, followed by a noise sequence accelerating into a wheel rhythm. The stops play E, G, A, B, D. A start cue has a timeout if no stop arrives. An active fanfare takes priority over count-up ticks.
+
+### New music and sound in 1.1
+
+Hot Rails uses a repeating 3+3+2 accent across the bass while the whistle races up an octave. In Iron Fangs, two engines trade phrases in 7/8. The rival answers with a lower register and a 50% pulse against the first engine's narrower 25% pulse. Star Dragon puts a bright, quiet arpeggio above the tune. Its upper echoes stay on the lead channel so the player can still hear them when the jackpot drum roll takes over the other pulse.
+
+| Win rank | Starting multiple | Sound | Length in updates |
+|---|---:|---|---:|
+| Big | 10× | Whistle call and answer | 42 |
+| Mega | 25× | Three brass notes and a high response | 56 |
+| Inferno | 50× | Low ignition with three rising rolls | 68 |
+| Supernova | 100× | Leaping octaves, a pause and a sustained high note | 82 |
+
+The dragon yawns in a descending growl. Its fire starts low and opens into a bright burst of noise. Collected scales climb up to eight notes of E minor pentatonic. The relic cue alternates two pulse widths to make a pair of answering chimes. None of these cues consume gameplay random numbers.
+
+The jukebox can request any of the ten IDs in `audio.h`. `audio_title(song, dest)` copies up to 15 characters and a terminator into WRAM. This keeps pointers into the audio bank out of the menu code. Calling `audio_music` with the current ID leaves playback uninterrupted.
+
+### Recordings
+
+Run `make audio` first. The sampler emits a four-bar excerpt per track by default. Use `--full` for two complete passes of each track. Both recordings use the cartridge's own player through PyBoy with a DC filter, common gain and edge fades.
+
+```sh
+python3 tools/score_sample.py
+python3 tools/score_sample.py --full build/audio_probe.gbc build/album.wav
+```
 
 ## Audio regression
 
@@ -44,6 +71,6 @@ lcc -Wm-yC -Wm-yo16 -Wl-yt0x1B -Wm-ya1 -Isrc -o build/audio_probe.gbc src/audio.
 python3 tests/test_audio.py build/audio_probe.gbc
 ```
 
-The probe exercises both passes of each cue and the loop point. It checks both outputs for signal, compares openings, checks isolated effects for release into silence, measures the five stop pitches from emulator PCM and exercises muting and overlapping calls. The mailbox belongs exclusively to this diagnostic cartridge.
+The probe exercises both passes of each cue and the loop point. It checks both outputs for signal, compares openings, verifies the title buffers, checks isolated effects for release into silence, measures the five stop pitches from emulator PCM and exercises muting and overlapping calls. It also verifies the four fanfares increase in duration and that counting ticks leave the Supernova tail audible. The mailbox belongs exclusively to this diagnostic cartridge.
 
-In an isolated double-speed PyBoy run, the largest observed divider delta including command dispatch was 17 increments. At 256 CPU clocks per increment this corresponds to roughly 3.1% of a frame, with quantization of one divider increment. The probe uses an eight-bit counter and assumes less than 65,536 CPU clocks per call. This is a sampled measurement with no rendering load. Emulator signal tests cannot judge speaker tone or listening fatigue. Check the small speaker and headphones independently on a physical device.
+In an isolated double-speed PyBoy run of version 1.1, the largest observed divider delta including command dispatch was 19 increments. At 256 CPU clocks per increment this corresponds to roughly 3.5% of a frame, with quantization of one divider increment. The probe uses an eight-bit counter and assumes less than 65,536 CPU clocks per call. This is a sampled measurement with no rendering load. Emulator signal tests cannot judge speaker tone or listening fatigue. Check the small speaker and headphones independently on a physical device.
