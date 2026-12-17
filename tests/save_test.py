@@ -7,7 +7,8 @@ from binascii import crc_hqx
 from io import BytesIO
 from rom_math import ROM, SYM, P, READY, FORK, PICK, PyBoy, hook, start, press, word
 
-PROFILE = 123
+PROFILE = int.from_bytes(ROM[SYM["profileSize"]:SYM["profileSize"]+2],"little")
+assert 190 < PROFILE < 256
 SIZE = PROFILE + 6
 SLOTS = (0, 4096)
 SEED = 0x2ad5305c
@@ -28,7 +29,7 @@ def finish(gb):
     data = out.getvalue()
     assert len(data) >= 8192
     assert data[:SIZE] == data[4096:4096+SIZE], "mirror differs"
-    assert data[0:2] == bytes([0xa9, 1])
+    assert data[0:2] == bytes([0xa9, 2])
     assert crc_hqx(data[1:SIZE-2], 0xffff) == int.from_bytes(data[SIZE-2:SIZE], "little")
     return data
 
@@ -125,7 +126,7 @@ def check_corruption(data):
             bad[start+offset] ^= 1
             assert boot(bad) == expected, (start, offset)
         # A forged CRC does not legitimize an unknown version or invalid phase.
-        for offset, invalid in ((1, 2), (4+55, 255), (4+106, 0)):
+        for offset, invalid in ((1, 99), (4+123, 3), (4+126, 55), (4+55, 255), (4+106, 0)):
             assert boot(rewrite(fresh, start, offset, bytes([invalid]))) == expected
     bad = bytearray(data)
     for start in SLOTS:
